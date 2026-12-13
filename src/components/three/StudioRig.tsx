@@ -1,0 +1,155 @@
+'use client';
+
+import React, { useEffect } from 'react';
+import { Environment, Lightformer } from '@react-three/drei';
+import { useThree } from '@react-three/fiber';
+import { Bloom, EffectComposer } from '@react-three/postprocessing';
+import * as THREE from 'three';
+
+export const STUDIO_DPR: [number, number] = [1, 2];
+
+export const STUDIO_GL_CONFIG = {
+  antialias: true,
+  alpha: true,
+  powerPreference: 'high-performance' as const,
+  toneMapping: THREE.ACESFilmicToneMapping,
+  toneMappingExposure: 1.05,
+};
+
+export const STUDIO_BLOOM_CONFIG = {
+  luminanceThreshold: 1.05,
+  intensity: 0.45,
+  mipmapBlur: true,
+  multisampling: 4,
+} as const;
+
+export interface StudioRigProps {
+  enableEffects?: boolean;
+  environmentResolution?: number;
+}
+
+/**
+ * Procedural 3D jewelry studio lighting rig:
+ * - Enforces ACESFilmicToneMapping and DPR [1, 2] on the active WebGLRenderer
+ * - Builds an internal 256px PMREM studio softbox environment (warm/cool strips + ring)
+ * - Adds subtle studio fill/key lights and specular-only Bloom (> 1.05 luminance)
+ */
+export function StudioRig({
+  enableEffects = true,
+  environmentResolution = 256,
+}: StudioRigProps): React.JSX.Element {
+  const { gl, setDpr } = useThree();
+
+  useEffect(() => {
+    gl.toneMapping = STUDIO_GL_CONFIG.toneMapping;
+    gl.toneMappingExposure = STUDIO_GL_CONFIG.toneMappingExposure;
+    setDpr(STUDIO_DPR);
+  }, [gl, setDpr]);
+
+  return (
+    <>
+      <ambientLight intensity={0.22} color="#F7F3EE" />
+      <directionalLight
+        position={[3.5, 5.2, 4.0]}
+        intensity={1.35}
+        color="#FFF6EC"
+      />
+      <directionalLight
+        position={[-4.0, 2.5, -2.5]}
+        intensity={0.65}
+        color="#DCE7FF"
+      />
+      <pointLight
+        position={[0.6, 2.4, 3.2]}
+        intensity={1.1}
+        distance={12}
+        decay={2}
+        color="#FFFFFF"
+      />
+
+      <Environment resolution={environmentResolution} frames={1}>
+        <color attach="background" args={['#0B0A09']} />
+
+        {/* Overhead studio ring softbox for circular bezel & crown table reflections */}
+        <Lightformer
+          form="ring"
+          intensity={2.4}
+          color="#FFF7EC"
+          position={[0, 5.5, 0.8]}
+          rotation={[Math.PI / 2, 0, 0]}
+          scale={[6, 6, 1]}
+        />
+
+        {/* High-luminance overhead specular strip to spark gemstone facets above Bloom threshold */}
+        <Lightformer
+          form="rect"
+          intensity={4.2}
+          color="#FFFFFF"
+          position={[0.8, 4.8, 2.6]}
+          rotation={[Math.PI / 3, 0, -0.25]}
+          scale={[4.5, 0.9, 1]}
+        />
+
+        {/* Warm key vertical softbox */}
+        <Lightformer
+          form="rect"
+          intensity={2.9}
+          color="#FFF0DC"
+          position={[-5.2, 2.2, 3.6]}
+          rotation={[0, Math.PI / 3, 0]}
+          scale={[2.4, 6.5, 1]}
+        />
+
+        {/* Cool silver-blue fill softbox for crisp metallic contrast */}
+        <Lightformer
+          form="rect"
+          intensity={2.1}
+          color="#D8E6FF"
+          position={[5.4, 1.8, 3.0]}
+          rotation={[0, -Math.PI / 3, 0]}
+          scale={[2.6, 6.2, 1]}
+        />
+
+        {/* Warm champagne rim strip behind the piece */}
+        <Lightformer
+          form="rect"
+          intensity={2.6}
+          color="#FFE8CE"
+          position={[-2.6, 3.0, -5.2]}
+          rotation={[0.25, 0.45, 0]}
+          scale={[5.2, 1.4, 1]}
+        />
+
+        {/* Cool rim accent opposite the warm rim */}
+        <Lightformer
+          form="rect"
+          intensity={1.9}
+          color="#E4EDFF"
+          position={[3.0, -0.8, -5.0]}
+          rotation={[-0.2, -0.5, 0]}
+          scale={[4.2, 1.2, 1]}
+        />
+
+        {/* Subtle warm bounce floor so pavilion facets and undersides stay luminous */}
+        <Lightformer
+          form="ring"
+          intensity={0.75}
+          color="#D6C2AF"
+          position={[0, -4.8, 0]}
+          rotation={[-Math.PI / 2, 0, 0]}
+          scale={[7, 7, 1]}
+        />
+      </Environment>
+
+      {enableEffects ? (
+        <EffectComposer multisampling={STUDIO_BLOOM_CONFIG.multisampling}>
+          <Bloom
+            luminanceThreshold={STUDIO_BLOOM_CONFIG.luminanceThreshold}
+            intensity={STUDIO_BLOOM_CONFIG.intensity}
+            mipmapBlur={STUDIO_BLOOM_CONFIG.mipmapBlur}
+          />
+        </EffectComposer>
+      ) : null}
+    </>
+  );
+}

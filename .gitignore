@@ -156,3 +156,26 @@ vite.config.ts.timestamp-*
 .nx/cache
 .nx/workspace-data
 .nx/migrate-runs
+
+# Git worktrees & agent scratch
+.worktrees/
+worktrees/
+.superpowers/
+AGENTS.md
+archive/
+
+# Testing & Playwright artifacts
+.vitest/
+playwright-report/
+test-results/
+
+# OS & Editor files
+.DS_Store
+Thumbs.db
+*.swp
+*.swo
+.idea/
+.vscode/*
+!.vscode/extensions.json
+prd.json
+tasks/
