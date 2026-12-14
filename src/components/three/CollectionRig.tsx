@@ -19,15 +19,29 @@ const DEFAULT_PIECE = CATALOG_PIECES[0];
  *   without trapping vertical page scroll
  * - Tweens camera & target toward activePiece.cameraPresets[activeCameraPreset]
  */
-export function CollectionRig(): React.JSX.Element {
+export interface CollectionRigProps {
+  studioMode?: boolean;
+}
+
+export function CollectionRig({
+  studioMode = false,
+}: CollectionRigProps): React.JSX.Element {
   const activePieceId = useUiStore((state) => state.activePieceId);
   const activeCameraPreset = useUiStore((state) => state.activeCameraPreset);
+  const studioFocusMode = useUiStore((state) => state.studioFocusMode);
   const selectionsByPiece = useUiStore((state) => state.selectionsByPiece);
 
   const piece =
     CATALOG_PIECES.find((item) => item.id === activePieceId) ?? DEFAULT_PIECE;
   const selection = getSelectionForPiece(selectionsByPiece, piece.id);
-  const preset = piece.cameraPresets[activeCameraPreset] ?? piece.cameraPresets.front;
+  const resolvedPresetKey = studioMode
+    ? studioFocusMode === 'gem_zoom'
+      ? 'crown'
+      : studioFocusMode === 'metal_profile'
+        ? 'side'
+        : 'front'
+    : activeCameraPreset;
+  const preset = piece.cameraPresets[resolvedPresetKey] ?? piece.cameraPresets.front;
 
   const groupRef = useRef<THREE.Group | null>(null);
   const controlsRef = useRef<OrbitControlsImpl | null>(null);
@@ -50,7 +64,7 @@ export function CollectionRig(): React.JSX.Element {
     if (groupRef.current && !reduceMotionRef.current) {
       groupRef.current.scale.setScalar(0.92);
     }
-  }, [piece.id, activeCameraPreset, preset]);
+  }, [piece.id, resolvedPresetKey, preset]);
 
   useFrame((state, delta) => {
     const reduced = reduceMotionRef.current;
@@ -123,12 +137,14 @@ export function CollectionRig(): React.JSX.Element {
       <OrbitControls
         ref={controlsRef}
         makeDefault
-        enableZoom={false}
+        enableZoom={studioMode}
+        minDistance={studioMode ? 1.35 : undefined}
+        maxDistance={studioMode ? 6.2 : undefined}
         enablePan={false}
         enableDamping
         dampingFactor={0.08}
-        minPolarAngle={Math.PI * 0.2}
-        maxPolarAngle={Math.PI * 0.78}
+        minPolarAngle={studioMode ? 0.08 : Math.PI * 0.2}
+        maxPolarAngle={studioMode ? Math.PI - 0.08 : Math.PI * 0.78}
         onStart={() => {
           isTweeningPresetRef.current = false;
         }}

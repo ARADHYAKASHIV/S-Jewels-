@@ -5,9 +5,11 @@ import Lenis from 'lenis';
 import { Header } from '@/components/Header';
 import { Preloader } from '@/components/Preloader';
 import { CollectionStage } from '@/components/chapters/CollectionStage';
+import { PurityAndFooter } from '@/components/chapters/PurityAndFooter';
 import { StoryChapters } from '@/components/chapters/StoryChapters';
+import { BagDrawer } from '@/components/drawers/BagDrawer';
+import { CustomizerOverlay } from '@/components/overlays/CustomizerOverlay';
 import { SceneCanvas } from '@/components/three/SceneCanvas';
-import { BRAND_CONFIG } from '@/config/brand';
 import { getLenis, prefersReducedMotion, registerLenis } from '@/lib/scroll';
 import { ChapterId, useUiStore } from '@/store/ui';
 
@@ -36,8 +38,10 @@ export default function HomePage(): React.JSX.Element {
     }
 
     const lenis = new Lenis({
-      duration: 1.15,
+      lerp: 0.075,
       smoothWheel: true,
+      wheelMultiplier: 0.9,
+      touchMultiplier: 1.4,
     });
     registerLenis(lenis);
 
@@ -107,34 +111,26 @@ export default function HomePage(): React.JSX.Element {
 
       <Preloader ready={sceneReady} />
 
-      <Header />
+      {!customizerOpen ? <Header /> : null}
 
-      <main id="main-content" className="relative z-10 pointer-events-none">
+      <main
+        id="main-content"
+        className={
+          customizerOpen
+            ? 'invisible pointer-events-none'
+            : 'relative z-10 pointer-events-none'
+        }
+      >
         <StoryChapters />
 
         <CollectionStage />
 
-        <section
-          id="purity"
-          aria-labelledby="purity-heading"
-          className="flex min-h-screen flex-col justify-end px-6 pb-20 pt-28 sm:px-12"
-        >
-          <div className="pointer-events-auto max-w-xl border border-hairline bg-bg/75 backdrop-blur-sm px-7 py-8">
-            <p className="text-[11px] uppercase tracking-[0.28em] text-accent mb-3 font-medium">
-              Chapter 04 · Purity &amp; Craft
-            </p>
-            <h2
-              id="purity-heading"
-              className="font-serif text-3xl sm:text-4xl font-light tracking-[0.06em] text-ink mb-3"
-            >
-              925 Sterling Standard
-            </h2>
-            <p className="text-sm leading-relaxed text-muted">
-              {BRAND_CONFIG.purityGuarantee}.
-            </p>
-          </div>
-        </section>
+        <PurityAndFooter />
       </main>
+
+      <CustomizerOverlay />
+
+      <BagDrawer />
     </div>
   );
 }

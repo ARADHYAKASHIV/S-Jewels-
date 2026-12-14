@@ -263,9 +263,11 @@ export function SceneCanvas({
             >
               <StudioRig />
               {children ??
-                (activeChapter === 'story' && !customizerOpen ? (
+                (customizerOpen ? (
+                  <CollectionRig studioMode />
+                ) : activeChapter === 'story' ? (
                   <StoryRig />
-                ) : activeChapter === 'collection' && !customizerOpen ? (
+                ) : activeChapter === 'collection' ? (
                   <CollectionRig />
                 ) : (
                   <DefaultBackdropStage />

@@ -12,6 +12,8 @@ import { useBagStore } from './bag';
 
 export type ChapterId = 'story' | 'collection' | 'purity';
 
+export type StudioFocusMode = 'default' | 'gem_zoom' | 'metal_profile';
+
 export interface PieceSelection {
   finishId: FinishId;
   stoneId: StoneId;
@@ -59,6 +61,7 @@ export interface UiState {
   soundEnabled: boolean;
   activePieceId: string;
   activeCameraPreset: CameraPresetKey;
+  studioFocusMode: StudioFocusMode;
   selectionsByPiece: Record<string, PieceSelection>;
   setActiveChapter: (chapter: ChapterId) => void;
   openCustomizer: (pieceId?: string) => void;
@@ -66,6 +69,7 @@ export interface UiState {
   setSelection: (pieceId: string, partial: Partial<PieceSelection>) => void;
   setActivePieceId: (pieceId: string) => void;
   setActiveCameraPreset: (preset: CameraPresetKey) => void;
+  setStudioFocusMode: (mode: StudioFocusMode) => void;
   openBag: () => void;
   closeBag: () => void;
   setSoundEnabled: (enabled: boolean) => void;
@@ -79,6 +83,7 @@ export const useUiStore = create<UiState>((set, get) => ({
   soundEnabled: false,
   activePieceId: DEFAULT_PIECE.id,
   activeCameraPreset: 'front',
+  studioFocusMode: 'default',
   selectionsByPiece: buildInitialSelectionsByPiece(),
 
   setActiveChapter: (chapter) => set({ activeChapter: chapter }),
@@ -86,6 +91,7 @@ export const useUiStore = create<UiState>((set, get) => ({
   openCustomizer: (pieceId) => {
     set((state) => ({
       customizerOpen: true,
+      studioFocusMode: 'default',
       activePieceId:
         typeof pieceId === 'string' && pieceId.trim().length > 0
           ? pieceId
@@ -93,7 +99,7 @@ export const useUiStore = create<UiState>((set, get) => ({
     }));
   },
 
-  closeCustomizer: () => set({ customizerOpen: false }),
+  closeCustomizer: () => set({ customizerOpen: false, studioFocusMode: 'default' }),
 
   setSelection: (pieceId, partial) => {
     set((state) => {
@@ -117,6 +123,8 @@ export const useUiStore = create<UiState>((set, get) => ({
   },
 
   setActiveCameraPreset: (preset) => set({ activeCameraPreset: preset }),
+
+  setStudioFocusMode: (mode) => set({ studioFocusMode: mode }),
 
   openBag: () => {
     useBagStore.getState().openBag();
@@ -155,6 +163,7 @@ export function resetUiStoreForTests(): void {
     soundEnabled: false,
     activePieceId: DEFAULT_PIECE.id,
     activeCameraPreset: 'front',
+    studioFocusMode: 'default',
     selectionsByPiece: buildInitialSelectionsByPiece(),
   });
 }
