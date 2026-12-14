@@ -4,6 +4,7 @@ import React, { useCallback, useEffect, useState } from 'react';
 import Lenis from 'lenis';
 import { Header } from '@/components/Header';
 import { Preloader } from '@/components/Preloader';
+import { StoryChapters } from '@/components/chapters/StoryChapters';
 import { SceneCanvas } from '@/components/three/SceneCanvas';
 import { BRAND_CONFIG } from '@/config/brand';
 import { CATALOG_PIECES } from '@/data/catalog';
@@ -115,31 +116,7 @@ export default function HomePage(): React.JSX.Element {
       <Header />
 
       <main id="main-content" className="relative z-10 pointer-events-none">
-        <section
-          id="story"
-          aria-labelledby="story-heading"
-          className="flex min-h-screen flex-col justify-end px-6 pb-16 pt-28 sm:px-12"
-        >
-          <div className="pointer-events-auto max-w-xl border border-hairline bg-bg/75 backdrop-blur-sm px-7 py-8">
-            <p className="text-[11px] uppercase tracking-[0.28em] text-accent mb-3 font-medium">
-              Chapter 01 · The Atelier
-            </p>
-            <h1
-              id="story-heading"
-              tabIndex={-1}
-              className="font-serif text-4xl sm:text-5xl font-light tracking-[0.06em] text-ink mb-4"
-            >
-              {BRAND_CONFIG.name}
-            </h1>
-            <p className="font-serif italic text-lg sm:text-xl font-light text-muted mb-5">
-              &ldquo;{BRAND_CONFIG.tagline}&rdquo;
-            </p>
-            <p className="text-sm leading-relaxed text-muted">
-              Hallmarked 925 sterling silver sculpted in luminous proportions,
-              hand-set with faceted stones and finished in anti-tarnish rhodium.
-            </p>
-          </div>
-        </section>
+        <StoryChapters />
 
         <section
           id="collection"

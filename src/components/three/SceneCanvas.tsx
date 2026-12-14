@@ -8,6 +8,7 @@ import { CATALOG_PIECES } from '../../data/catalog';
 import { prefersReducedMotion } from '../../lib/scroll';
 import { getSelectionForPiece, useUiStore } from '../../store/ui';
 import { PieceRenderer } from './PieceRenderer';
+import { StoryRig } from './StoryRig';
 import { STUDIO_DPR, STUDIO_GL_CONFIG, StudioRig } from './StudioRig';
 
 const DEFAULT_PIECE = CATALOG_PIECES[0];
@@ -178,6 +179,7 @@ export function SceneCanvas({
   children,
 }: SceneCanvasProps): React.JSX.Element {
   const customizerOpen = useUiStore((state) => state.customizerOpen);
+  const activeChapter = useUiStore((state) => state.activeChapter);
 
   const [webglStatus, setWebglStatus] = useState<
     'pending' | 'supported' | 'unsupported'
@@ -289,7 +291,12 @@ export function SceneCanvas({
               }}
             >
               <StudioRig />
-              {children ?? <DefaultBackdropStage />}
+              {children ??
+                (activeChapter === 'story' && !customizerOpen ? (
+                  <StoryRig />
+                ) : (
+                  <DefaultBackdropStage />
+                ))}
             </Canvas>
           </CanvasErrorBoundary>
         </div>

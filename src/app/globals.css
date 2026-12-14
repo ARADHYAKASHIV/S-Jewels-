@@ -267,3 +267,15 @@ body {
     border: 1px solid CanvasText;
   }
 }
+
+/* Chapter 1 scrollytelling reduced-motion safety */
+@media (prefers-reduced-motion: reduce) {
+  .sj-story-beat {
+    animation: none !important;
+    opacity: 1 !important;
+  }
+
+  .sj-story-dots button {
+    transition: none !important;
+  }
+}
