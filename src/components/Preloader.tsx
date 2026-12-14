@@ -11,11 +11,11 @@ type PreloaderPhase = 'loading' | 'completing' | 'leaving' | 'done';
 
 export function Preloader({ ready }: PreloaderProps): React.JSX.Element | null {
   const [phase, setPhase] = useState<PreloaderPhase>('loading');
-  const [hairlineStarted, setHairlineStarted] = useState(false);
+  const [progress, setProgress] = useState<number>(0);
 
   useEffect(() => {
     const raf = window.requestAnimationFrame(() => {
-      setHairlineStarted(true);
+      setProgress((prev) => (prev < 78 ? 78 : prev));
     });
     return () => window.cancelAnimationFrame(raf);
   }, []);
@@ -25,15 +25,16 @@ export function Preloader({ ready }: PreloaderProps): React.JSX.Element | null {
       return;
     }
 
+    setProgress(100);
     setPhase('completing');
 
     const completeTimer = window.setTimeout(() => {
       setPhase('leaving');
-    }, 240);
+    }, 260);
 
     const doneTimer = window.setTimeout(() => {
       setPhase('done');
-    }, 660);
+    }, 700);
 
     return () => {
       window.clearTimeout(completeTimer);
@@ -46,7 +47,7 @@ export function Preloader({ ready }: PreloaderProps): React.JSX.Element | null {
   }
 
   const isLeaving = phase === 'leaving';
-  const isComplete = phase === 'completing' || phase === 'leaving';
+  const progressLabel = `${String(progress).padStart(2, '0')}%`;
 
   return (
     <div
@@ -57,44 +58,70 @@ export function Preloader({ ready }: PreloaderProps): React.JSX.Element | null {
         isLeaving ? 'is-leaving' : ''
       }`}
     >
-      <div className="flex flex-col items-center text-center max-w-md">
-        <span className="text-[11px] uppercase tracking-[0.36em] text-accent mb-5 font-medium">
-          925 Sterling Silver
+      {/* Subtle radial studio halo behind monogram */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_center,var(--surface)_0%,transparent_62%)] opacity-70"
+      />
+
+      <div className="relative z-10 flex flex-col items-center text-center max-w-md">
+        <span className="text-[10px] uppercase tracking-[0.42em] text-accent mb-6 font-medium">
+          925 Sterling Atelier
         </span>
 
-        <img
-          src="/brand/sjewell-logo.png"
-          alt=""
-          aria-hidden="true"
-          width={400}
-          height={433}
-          fetchPriority="high"
-          className="mb-4 h-24 w-auto object-contain sm:h-28 drop-shadow-[0_1px_2px_rgba(44,40,38,0.18)]"
-        />
-        <span className="visually-hidden">{BRAND_CONFIG.name}</span>
+        {/* Native <progress> ring with diamond crest & monogram */}
+        <div className="sj-progress-ring-wrapper mb-6">
+          <progress
+            value={progress}
+            max={100}
+            aria-label="Atelier 3D studio loading progress"
+            aria-valuetext={progressLabel}
+            style={{ '--value': progress } as React.CSSProperties}
+            className="sj-progress-ring"
+          />
+          <div
+            aria-hidden="true"
+            className="sj-progress-ring-content flex flex-col items-center justify-center"
+          >
+            <svg
+              viewBox="0 0 64 64"
+              className="size-10 text-accent mb-1"
+              fill="none"
+            >
+              <polygon
+                points="32,6 46,32 32,58 18,32"
+                stroke="currentColor"
+                strokeWidth="1.15"
+              />
+              <polygon
+                points="32,14 40,32 32,50 24,32"
+                stroke="currentColor"
+                strokeWidth="0.7"
+                opacity="0.55"
+              />
+              <line
+                x1="18"
+                y1="32"
+                x2="46"
+                y2="32"
+                stroke="currentColor"
+                strokeWidth="0.7"
+                opacity="0.45"
+              />
+            </svg>
+            <span className="font-sans text-[10px] tabular-nums tracking-[0.26em] text-muted">
+              {progressLabel}
+            </span>
+          </div>
+        </div>
 
-        <p className="font-serif italic text-sm sm:text-base font-light tracking-[0.14em] text-muted mb-7">
+        <h2 className="font-serif text-2xl sm:text-3xl font-light tracking-[0.26em] text-ink mb-2">
+          {BRAND_CONFIG.name}
+        </h2>
+
+        <p className="font-serif italic text-xs sm:text-sm font-light tracking-[0.14em] text-muted">
           {BRAND_CONFIG.tagline}
         </p>
-
-        <div
-          className="sj-preloader-hairline-track"
-          role="progressbar"
-          aria-valuemin={0}
-          aria-valuemax={100}
-          aria-valuenow={isComplete ? 100 : hairlineStarted ? 72 : 0}
-          aria-label="Scene initialization progress"
-        >
-          <span
-            className={`sj-preloader-hairline ${
-              isComplete
-                ? 'is-complete'
-                : hairlineStarted
-                  ? 'is-active'
-                  : ''
-            }`}
-          />
-        </div>
       </div>
     </div>
   );

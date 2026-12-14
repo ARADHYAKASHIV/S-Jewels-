@@ -155,10 +155,15 @@ export function StoryChapters(): React.JSX.Element {
           {STORY_BEATS[0].watermark}
         </span>
 
-        <div className="pointer-events-auto relative z-10 max-w-lg border border-hairline bg-bg/75 backdrop-blur-sm px-7 py-8 sm:px-9 sm:py-10">
-          <p className="text-[11px] uppercase tracking-[0.28em] text-accent mb-3 font-medium">
-            {STORY_BEATS[0].eyebrow}
-          </p>
+        <div className="pointer-events-auto relative z-10 max-w-lg border border-hairline bg-bg/82 backdrop-blur-md shadow-[0_24px_60px_-24px_rgba(0,0,0,0.28)] px-7 py-8 sm:px-10 sm:py-11">
+          <div className="mb-3 flex items-center justify-between gap-4">
+            <p className="text-[11px] uppercase tracking-[0.28em] text-accent font-medium">
+              {STORY_BEATS[0].eyebrow}
+            </p>
+            <span className="text-[10px] uppercase tracking-[0.22em] text-muted">
+              Interactive 3D · Drag
+            </span>
+          </div>
           <h1
             id="story-heading"
             tabIndex={-1}
@@ -203,7 +208,7 @@ export function StoryChapters(): React.JSX.Element {
           {STORY_BEATS[1].watermark}
         </span>
 
-        <div className="pointer-events-auto relative z-10 max-w-lg border border-hairline bg-bg/75 backdrop-blur-sm px-7 py-8 sm:px-9 sm:py-10">
+        <div className="pointer-events-auto relative z-10 max-w-lg border border-hairline bg-bg/82 backdrop-blur-md shadow-[0_24px_60px_-24px_rgba(0,0,0,0.28)] px-7 py-8 sm:px-10 sm:py-11">
           <p className="text-[11px] uppercase tracking-[0.28em] text-accent mb-3 font-medium">
             {STORY_BEATS[1].eyebrow}
           </p>
@@ -231,7 +236,7 @@ export function StoryChapters(): React.JSX.Element {
           {STORY_BEATS[2].watermark}
         </span>
 
-        <div className="pointer-events-auto relative z-10 max-w-lg border border-hairline bg-bg/75 backdrop-blur-sm px-7 py-8 sm:px-9 sm:py-10">
+        <div className="pointer-events-auto relative z-10 max-w-lg border border-hairline bg-bg/82 backdrop-blur-md shadow-[0_24px_60px_-24px_rgba(0,0,0,0.28)] px-7 py-8 sm:px-10 sm:py-11">
           <p className="text-[11px] uppercase tracking-[0.28em] text-accent mb-3 font-medium">
             {STORY_BEATS[2].eyebrow}
           </p>

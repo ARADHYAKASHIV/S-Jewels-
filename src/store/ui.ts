@@ -4,6 +4,7 @@ import { create } from 'zustand';
 import {
   CATALOG_PIECES,
   CatalogPiece,
+  CameraPresetKey,
   FinishId,
   StoneId,
 } from '../data/catalog';
@@ -57,12 +58,14 @@ export interface UiState {
   bagOpen: boolean;
   soundEnabled: boolean;
   activePieceId: string;
+  activeCameraPreset: CameraPresetKey;
   selectionsByPiece: Record<string, PieceSelection>;
   setActiveChapter: (chapter: ChapterId) => void;
   openCustomizer: (pieceId?: string) => void;
   closeCustomizer: () => void;
   setSelection: (pieceId: string, partial: Partial<PieceSelection>) => void;
   setActivePieceId: (pieceId: string) => void;
+  setActiveCameraPreset: (preset: CameraPresetKey) => void;
   openBag: () => void;
   closeBag: () => void;
   setSoundEnabled: (enabled: boolean) => void;
@@ -75,6 +78,7 @@ export const useUiStore = create<UiState>((set, get) => ({
   bagOpen: false,
   soundEnabled: false,
   activePieceId: DEFAULT_PIECE.id,
+  activeCameraPreset: 'front',
   selectionsByPiece: buildInitialSelectionsByPiece(),
 
   setActiveChapter: (chapter) => set({ activeChapter: chapter }),
@@ -108,9 +112,11 @@ export const useUiStore = create<UiState>((set, get) => ({
 
   setActivePieceId: (pieceId) => {
     if (typeof pieceId === 'string' && pieceId.trim().length > 0) {
-      set({ activePieceId: pieceId });
+      set({ activePieceId: pieceId, activeCameraPreset: 'front' });
     }
   },
+
+  setActiveCameraPreset: (preset) => set({ activeCameraPreset: preset }),
 
   openBag: () => {
     useBagStore.getState().openBag();
@@ -148,6 +154,7 @@ export function resetUiStoreForTests(): void {
     bagOpen: false,
     soundEnabled: false,
     activePieceId: DEFAULT_PIECE.id,
+    activeCameraPreset: 'front',
     selectionsByPiece: buildInitialSelectionsByPiece(),
   });
 }

@@ -18,14 +18,26 @@ const CELESTE_HALO =
 
 /**
  * Isolated Chapter 1 3D stage for Celeste Halo.
- * Reads `storyProgressRef` every frame and never reads or mutates
- * `useUiStore.selectionsByPiece`.
+ * - Reads `storyProgressRef` every frame (never mutates `useUiStore.selectionsByPiece`)
+ * - Supports subtle pointer-hover magnetic tilt and pointer-drag 3D inspection
+ *   that springs back cleanly without trapping vertical page scroll.
  */
 export function StoryRig(): React.JSX.Element {
   const groupRef = useRef<THREE.Group | null>(null);
   const lookAtTargetRef = useRef(new THREE.Vector3(-0.12, 0, 0));
   const reduceMotionRef = useRef(false);
-  const { camera } = useThree();
+  const { camera, gl } = useThree();
+
+  // Interactive pointer hover + drag state (kept in refs for 60fps zero-rerender updates)
+  const hoverOffsetRef = useRef({ x: 0, y: 0 });
+  const dragStateRef = useRef({
+    active: false,
+    pointerId: -1,
+    lastX: 0,
+    lastY: 0,
+    yaw: 0,
+    pitch: 0,
+  });
 
   const initialAppearance = getStoryAppearanceForProgress(
     storyProgressRef.current.progress,
@@ -43,6 +55,87 @@ export function StoryRig(): React.JSX.Element {
   useEffect(() => {
     reduceMotionRef.current = prefersReducedMotion();
   }, []);
+
+  useEffect(() => {
+    const domEl = gl.domElement;
+    if (!domEl) {
+      return;
+    }
+
+    domEl.style.cursor = 'grab';
+    domEl.style.touchAction = 'pan-y';
+
+    const handleWindowPointerMove = (event: PointerEvent) => {
+      if (reduceMotionRef.current) {
+        return;
+      }
+      const nx = (event.clientX / Math.max(1, window.innerWidth)) * 2 - 1;
+      const ny = (event.clientY / Math.max(1, window.innerHeight)) * 2 - 1;
+      hoverOffsetRef.current.x = THREE.MathUtils.clamp(nx, -1, 1);
+      hoverOffsetRef.current.y = THREE.MathUtils.clamp(ny, -1, 1);
+
+      const drag = dragStateRef.current;
+      if (drag.active && event.pointerId === drag.pointerId) {
+        const dx = event.clientX - drag.lastX;
+        const dy = event.clientY - drag.lastY;
+        drag.lastX = event.clientX;
+        drag.lastY = event.clientY;
+        drag.yaw = THREE.MathUtils.clamp(drag.yaw + dx * 0.0085, -1.35, 1.35);
+        drag.pitch = THREE.MathUtils.clamp(
+          drag.pitch + dy * 0.0065,
+          -0.65,
+          0.65,
+        );
+      }
+    };
+
+    const handlePointerDown = (event: PointerEvent) => {
+      if (event.button !== 0 || reduceMotionRef.current) {
+        return;
+      }
+      dragStateRef.current.active = true;
+      dragStateRef.current.pointerId = event.pointerId;
+      dragStateRef.current.lastX = event.clientX;
+      dragStateRef.current.lastY = event.clientY;
+      domEl.style.cursor = 'grabbing';
+      try {
+        domEl.setPointerCapture(event.pointerId);
+      } catch {
+        // Ignore if pointer capture is unavailable in synthetic environments
+      }
+    };
+
+    const endDrag = (event: PointerEvent) => {
+      const drag = dragStateRef.current;
+      if (drag.active && event.pointerId === drag.pointerId) {
+        drag.active = false;
+        drag.pointerId = -1;
+        domEl.style.cursor = 'grab';
+        try {
+          if (domEl.hasPointerCapture(event.pointerId)) {
+            domEl.releasePointerCapture(event.pointerId);
+          }
+        } catch {
+          // Ignore
+        }
+      }
+    };
+
+    window.addEventListener('pointermove', handleWindowPointerMove, {
+      passive: true,
+    });
+    domEl.addEventListener('pointerdown', handlePointerDown);
+    window.addEventListener('pointerup', endDrag);
+    window.addEventListener('pointercancel', endDrag);
+
+    return () => {
+      domEl.style.cursor = '';
+      window.removeEventListener('pointermove', handleWindowPointerMove);
+      domEl.removeEventListener('pointerdown', handlePointerDown);
+      window.removeEventListener('pointerup', endDrag);
+      window.removeEventListener('pointercancel', endDrag);
+    };
+  }, [gl]);
 
   useFrame((state, delta) => {
     const progress = storyProgressRef.current.progress;
@@ -63,6 +156,16 @@ export function StoryRig(): React.JSX.Element {
     const pose = computeStoryPose(progress);
     const reduced = reduceMotionRef.current;
     const dampLambda = reduced ? 100 : 7;
+
+    // Spring drag offset back to 0 smoothly once released
+    const drag = dragStateRef.current;
+    if (!drag.active) {
+      drag.yaw = THREE.MathUtils.damp(drag.yaw, 0, 4.2, delta);
+      drag.pitch = THREE.MathUtils.damp(drag.pitch, 0, 4.2, delta);
+    }
+
+    const hoverYaw = reduced ? 0 : hoverOffsetRef.current.x * 0.16;
+    const hoverPitch = reduced ? 0 : hoverOffsetRef.current.y * 0.09;
 
     if (groupRef.current) {
       const floatOffset = reduced
@@ -93,13 +196,13 @@ export function StoryRig(): React.JSX.Element {
       groupRef.current.rotation.set(
         THREE.MathUtils.damp(
           groupRef.current.rotation.x,
-          pose.pieceRotation[0],
+          pose.pieceRotation[0] + hoverPitch + drag.pitch,
           dampLambda,
           delta,
         ),
         THREE.MathUtils.damp(
           groupRef.current.rotation.y,
-          pose.pieceRotation[1],
+          pose.pieceRotation[1] + hoverYaw + drag.yaw,
           dampLambda,
           delta,
         ),

@@ -7,6 +7,7 @@ import { BRAND_CONFIG } from '../../config/brand';
 import { CATALOG_PIECES } from '../../data/catalog';
 import { prefersReducedMotion } from '../../lib/scroll';
 import { getSelectionForPiece, useUiStore } from '../../store/ui';
+import { CollectionRig } from './CollectionRig';
 import { PieceRenderer } from './PieceRenderer';
 import { StoryRig } from './StoryRig';
 import { STUDIO_DPR, STUDIO_GL_CONFIG, StudioRig } from './StudioRig';
@@ -215,7 +216,11 @@ export function SceneCanvas({
     signalReady();
   }, [signalReady]);
 
-  const pointerInteractive = interactive || customizerOpen;
+  const pointerInteractive =
+    interactive ||
+    customizerOpen ||
+    activeChapter === 'story' ||
+    activeChapter === 'collection';
   const showingFallback = webglStatus === 'unsupported' || contextLost;
 
   return (
@@ -260,6 +265,8 @@ export function SceneCanvas({
               {children ??
                 (activeChapter === 'story' && !customizerOpen ? (
                   <StoryRig />
+                ) : activeChapter === 'collection' && !customizerOpen ? (
+                  <CollectionRig />
                 ) : (
                   <DefaultBackdropStage />
                 ))}

@@ -93,9 +93,16 @@ body {
   block-size: 100vh;
   block-size: 100lvh;
   z-index: 0;
+  touch-action: pan-y;
 }
 
-/* Preloader overlay & 1px scaleX(0 -> 1) progress hairline */
+/* Preloader overlay & native <progress> ring */
+@property --value {
+  syntax: '<number>';
+  inherits: true;
+  initial-value: 0;
+}
+
 .sj-preloader {
   opacity: 1;
   transition: opacity 420ms cubic-bezier(0.22, 1, 0.36, 1);
@@ -106,36 +113,72 @@ body {
   pointer-events: none;
 }
 
-.sj-preloader-hairline-track {
-  inline-size: min(16rem, 68vw);
-  block-size: 1px;
-  background-color: var(--hairline);
-  overflow: hidden;
+.sj-progress-ring-wrapper {
+  position: relative;
+  display: grid;
+  place-items: center;
 }
 
-.sj-preloader-hairline {
-  display: block;
-  inline-size: 100%;
-  block-size: 1px;
-  background-color: var(--accent);
-  transform-origin: left center;
-  transform: scaleX(1);
+progress.sj-progress-ring {
+  --size: 128px;
+  --thickness: 2px;
+  --track-color: var(--hairline);
+  --fill-color: var(--accent);
+  width: var(--size);
+  height: var(--size);
+  border-radius: 50%;
+  appearance: none;
+  background: conic-gradient(
+    var(--fill-color) calc(var(--value) * 1%),
+    var(--track-color) 0
+  );
+  background-clip: border-area;
+  border: var(--thickness) solid transparent;
+  background-origin: border-box;
+  transition: --value 0s ease-in-out;
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  .sj-preloader-hairline {
-    transform: scaleX(0);
-    transition: transform 650ms cubic-bezier(0.22, 1, 0.36, 1);
+  progress.sj-progress-ring {
+    transition-duration: 0.55s;
   }
+}
 
-  .sj-preloader-hairline.is-active {
-    transform: scaleX(0.72);
+@supports not (background-clip: border-area) {
+  progress.sj-progress-ring {
+    mask-image: radial-gradient(
+      transparent calc(50% - var(--thickness)),
+      black calc(50% - var(--thickness) + 0.5px)
+    );
+    border: 0;
   }
+}
 
-  .sj-preloader-hairline.is-complete {
-    transform: scaleX(1);
-    transition-duration: 280ms;
+@media (forced-colors: active) {
+  progress.sj-progress-ring {
+    forced-color-adjust: none;
+    --fill-color: CanvasText;
+    --track-color: Canvas;
   }
+}
+
+progress.sj-progress-ring::-webkit-progress-bar {
+  display: none;
+  background: none;
+}
+
+progress.sj-progress-ring::-webkit-progress-value {
+  display: none;
+  background: none;
+}
+
+progress.sj-progress-ring::-moz-progress-bar {
+  display: none;
+  background: none;
+}
+
+.sj-progress-ring-content {
+  position: absolute;
 }
 
 /* Responsive site navigation (collapsed popover default -> inline .is-wide) */
@@ -278,4 +321,16 @@ body {
   .sj-story-dots button {
     transition: none !important;
   }
+}
+
+/* Native <dialog> modal scroll-containment & backdrop (modern-web-guidance) */
+dialog.sj-modal:modal {
+  overscroll-behavior: contain;
+}
+
+dialog.sj-modal::backdrop {
+  background: rgba(13, 12, 11, 0.68);
+  backdrop-filter: blur(6px);
+  overflow: hidden;
+  overscroll-behavior: contain;
 }

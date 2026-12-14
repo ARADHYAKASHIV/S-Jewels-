@@ -4,19 +4,17 @@ import React, { useCallback, useEffect, useState } from 'react';
 import Lenis from 'lenis';
 import { Header } from '@/components/Header';
 import { Preloader } from '@/components/Preloader';
+import { CollectionStage } from '@/components/chapters/CollectionStage';
 import { StoryChapters } from '@/components/chapters/StoryChapters';
 import { SceneCanvas } from '@/components/three/SceneCanvas';
 import { BRAND_CONFIG } from '@/config/brand';
-import { CATALOG_PIECES } from '@/data/catalog';
 import { getLenis, prefersReducedMotion, registerLenis } from '@/lib/scroll';
 import { ChapterId, useUiStore } from '@/store/ui';
 
 export default function HomePage(): React.JSX.Element {
   const [sceneReady, setSceneReady] = useState(false);
   const customizerOpen = useUiStore((state) => state.customizerOpen);
-  const activePieceId = useUiStore((state) => state.activePieceId);
   const setActiveChapter = useUiStore((state) => state.setActiveChapter);
-  const openCustomizer = useUiStore((state) => state.openCustomizer);
 
   const handleSceneReady = useCallback(() => {
     setSceneReady(true);
@@ -103,10 +101,6 @@ export default function HomePage(): React.JSX.Element {
     return () => observer.disconnect();
   }, [setActiveChapter]);
 
-  const activePiece =
-    CATALOG_PIECES.find((piece) => piece.id === activePieceId) ??
-    CATALOG_PIECES[0];
-
   return (
     <div className="relative min-h-screen bg-bg text-ink">
       <SceneCanvas onReady={handleSceneReady} />
@@ -118,35 +112,7 @@ export default function HomePage(): React.JSX.Element {
       <main id="main-content" className="relative z-10 pointer-events-none">
         <StoryChapters />
 
-        <section
-          id="collection"
-          aria-labelledby="collection-heading"
-          className="flex min-h-screen flex-col justify-end px-6 pb-16 pt-28 sm:px-12"
-        >
-          <div className="pointer-events-auto max-w-xl border border-hairline bg-bg/75 backdrop-blur-sm px-7 py-8">
-            <p className="text-[11px] uppercase tracking-[0.28em] text-accent mb-3 font-medium">
-              Chapter 02 · Collection
-            </p>
-            <h2
-              id="collection-heading"
-              className="font-serif text-3xl sm:text-4xl font-light tracking-[0.06em] text-ink mb-3"
-            >
-              {CATALOG_PIECES.length} Signature Silver Silhouettes
-            </h2>
-            <p className="text-sm leading-relaxed text-muted mb-5">
-              Currently featuring{' '}
-              <span className="text-ink font-medium">{activePiece.name}</span> —{' '}
-              {activePiece.subtitle}.
-            </p>
-            <button
-              type="button"
-              onClick={() => openCustomizer(activePiece.id)}
-              className="inline-flex items-center border border-accent px-5 py-2.5 text-xs uppercase tracking-[0.22em] text-ink hover:bg-accent hover:text-bg transition-colors cursor-pointer"
-            >
-              Customize in 3D
-            </button>
-          </div>
-        </section>
+        <CollectionStage />
 
         <section
           id="purity"
