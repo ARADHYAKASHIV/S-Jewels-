@@ -21,10 +21,12 @@ const DEFAULT_PIECE = CATALOG_PIECES[0];
  */
 export interface CollectionRigProps {
   studioMode?: boolean;
+  active?: boolean;
 }
 
 export function CollectionRig({
   studioMode = false,
+  active = true,
 }: CollectionRigProps): React.JSX.Element {
   const activePieceId = useUiStore((state) => state.activePieceId);
   const activeCameraPreset = useUiStore((state) => state.activeCameraPreset);
@@ -57,6 +59,9 @@ export function CollectionRig({
   }, []);
 
   useEffect(() => {
+    if (!active) {
+      return;
+    }
     desiredPosRef.current.set(...preset.position);
     desiredTargetRef.current.set(...preset.target);
     isTweeningPresetRef.current = true;
@@ -64,9 +69,13 @@ export function CollectionRig({
     if (groupRef.current && !reduceMotionRef.current) {
       groupRef.current.scale.setScalar(0.92);
     }
-  }, [piece.id, resolvedPresetKey, preset]);
+  }, [active, piece.id, resolvedPresetKey, preset]);
 
   useFrame((state, delta) => {
+    if (!active) {
+      return;
+    }
+
     const reduced = reduceMotionRef.current;
 
     if (groupRef.current) {
@@ -134,22 +143,24 @@ export function CollectionRig({
 
   return (
     <>
-      <OrbitControls
-        ref={controlsRef}
-        makeDefault
-        enableZoom={studioMode}
-        minDistance={studioMode ? 1.35 : undefined}
-        maxDistance={studioMode ? 6.2 : undefined}
-        enablePan={false}
-        enableDamping
-        dampingFactor={0.08}
-        minPolarAngle={studioMode ? 0.08 : Math.PI * 0.2}
-        maxPolarAngle={studioMode ? Math.PI - 0.08 : Math.PI * 0.78}
-        onStart={() => {
-          isTweeningPresetRef.current = false;
-        }}
-      />
-      <group ref={groupRef} position={[0, -0.02, 0]}>
+      {active ? (
+        <OrbitControls
+          ref={controlsRef}
+          makeDefault
+          enableZoom={studioMode}
+          minDistance={studioMode ? 1.35 : undefined}
+          maxDistance={studioMode ? 6.2 : undefined}
+          enablePan={false}
+          enableDamping
+          dampingFactor={0.08}
+          minPolarAngle={studioMode ? 0.08 : Math.PI * 0.2}
+          maxPolarAngle={studioMode ? Math.PI - 0.08 : Math.PI * 0.78}
+          onStart={() => {
+            isTweeningPresetRef.current = false;
+          }}
+        />
+      ) : null}
+      <group ref={groupRef} position={[0, -0.02, 0]} visible={active}>
         <PieceRenderer
           piece={piece}
           finishId={selection.finishId}

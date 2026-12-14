@@ -22,7 +22,11 @@ const CELESTIAL_BLOOM =
  * - Supports pointer-hover magnetic tilt and pointer-drag 3D inspection
  *   that springs back cleanly without trapping vertical page scroll.
  */
-export function StoryRig(): React.JSX.Element {
+export interface StoryRigProps {
+  active?: boolean;
+}
+
+export function StoryRig({ active = true }: StoryRigProps): React.JSX.Element {
   const groupRef = useRef<THREE.Group | null>(null);
   const lookAtTargetRef = useRef(new THREE.Vector3(-0.12, 0, 0));
   const reduceMotionRef = useRef(false);
@@ -57,6 +61,12 @@ export function StoryRig(): React.JSX.Element {
   }, []);
 
   useEffect(() => {
+    if (!active) {
+      dragStateRef.current.active = false;
+      dragStateRef.current.pointerId = -1;
+      return;
+    }
+
     const domEl = gl.domElement;
     if (!domEl) {
       return;
@@ -135,9 +145,13 @@ export function StoryRig(): React.JSX.Element {
       window.removeEventListener('pointerup', endDrag);
       window.removeEventListener('pointercancel', endDrag);
     };
-  }, [gl]);
+  }, [active, gl]);
 
   useFrame((state, delta) => {
+    if (!active) {
+      return;
+    }
+
     const rawProgress = Math.min(
       1,
       Math.max(0, storyProgressRef.current.progress),
@@ -274,7 +288,7 @@ export function StoryRig(): React.JSX.Element {
   });
 
   return (
-    <group ref={groupRef} position={[-0.48, -0.04, 0]}>
+    <group ref={groupRef} position={[-0.48, -0.04, 0]} visible={active}>
       <PieceRenderer
         piece={CELESTIAL_BLOOM}
         finishId={appearance.finishId}

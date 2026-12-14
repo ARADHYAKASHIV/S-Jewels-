@@ -110,7 +110,7 @@ export function CustomizerOverlay(): React.JSX.Element | null {
       className="fixed inset-0 z-40 pointer-events-none flex flex-col justify-between px-4 py-5 sm:px-8 sm:py-7"
     >
       {/* Top Studio Bar */}
-      <div className="pointer-events-auto flex flex-wrap items-center justify-between gap-4 border border-hairline bg-bg/85 backdrop-blur-md px-5 py-3.5 shadow-xl">
+      <div className="sj-studio-panel sj-studio-panel--top pointer-events-auto flex flex-wrap items-center justify-between gap-4 border border-hairline bg-bg/85 backdrop-blur-md px-5 py-3.5 shadow-xl">
         <div className="flex flex-wrap items-center gap-3">
           <div>
             <p className="text-[10px] uppercase tracking-[0.28em] text-accent font-medium">
@@ -149,7 +149,7 @@ export function CustomizerOverlay(): React.JSX.Element | null {
       </div>
 
       {/* Bottom Floating Drawer + 3-Icon Toolbar */}
-      <div className="pointer-events-auto mx-auto flex w-full max-w-2xl flex-col items-center gap-3">
+      <div className="sj-studio-panel sj-studio-panel--bottom pointer-events-auto mx-auto flex w-full max-w-2xl flex-col items-center gap-3">
         {activeDrawer === 'stone' ? (
           <div
             role="group"

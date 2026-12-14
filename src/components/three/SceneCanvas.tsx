@@ -106,7 +106,7 @@ export function WebGLFallbackCard(): React.JSX.Element {
  * Default live 3D backdrop stage for Task 7 before Chapter 1 StoryRig /
  * Chapter 2 CollectionRig attach directly inside <SceneCanvas>.
  */
-function DefaultBackdropStage(): React.JSX.Element {
+function DefaultBackdropStage({ active = true }: { active?: boolean }): React.JSX.Element {
   const activePieceId = useUiStore((state) => state.activePieceId);
   const selectionsByPiece = useUiStore((state) => state.selectionsByPiece);
 
@@ -122,7 +122,7 @@ function DefaultBackdropStage(): React.JSX.Element {
   }, []);
 
   useFrame((state, delta) => {
-    if (!groupRef.current || reduceMotionRef.current) {
+    if (!active || !groupRef.current || reduceMotionRef.current) {
       return;
     }
     groupRef.current.rotation.y += delta * 0.14;
@@ -130,7 +130,7 @@ function DefaultBackdropStage(): React.JSX.Element {
   });
 
   return (
-    <group ref={groupRef} position={[0, -0.05, 0]}>
+    <group ref={groupRef} position={[0, -0.05, 0]} visible={active}>
       <PieceRenderer
         piece={piece}
         finishId={selection.finishId}
@@ -262,16 +262,22 @@ export function SceneCanvas({
               }}
             >
               <StudioRig />
-              {children ??
-                (customizerOpen ? (
-                  <CollectionRig studioMode />
-                ) : activeChapter === 'story' ? (
-                  <StoryRig />
-                ) : activeChapter === 'collection' ? (
-                  <CollectionRig />
-                ) : (
-                  <DefaultBackdropStage />
-                ))}
+              {children ?? (
+                <>
+                  <StoryRig active={activeChapter === 'story' && !customizerOpen} />
+                  <CollectionRig
+                    active={activeChapter === 'collection' || customizerOpen}
+                    studioMode={customizerOpen}
+                  />
+                  <DefaultBackdropStage
+                    active={
+                      !customizerOpen &&
+                      activeChapter !== 'story' &&
+                      activeChapter !== 'collection'
+                    }
+                  />
+                </>
+              )}
             </Canvas>
           </CanvasErrorBoundary>
         </div>

@@ -281,11 +281,11 @@ export function StoryChapters(): React.JSX.Element {
         </div>
       </div>
 
-      {/* Right-edge 3-dot vertical pagination */}
+      {/* Right-edge editorial beat index */}
       {showDots ? (
         <nav
           aria-label="Story sections"
-          className="sj-story-dots pointer-events-auto fixed right-5 top-1/2 z-30 flex -translate-y-1/2 flex-col items-center gap-4 sm:right-8"
+          className="sj-story-index pointer-events-auto fixed right-5 top-1/2 z-30 flex -translate-y-1/2 flex-col items-end gap-3 sm:right-8"
         >
           {STORY_BEATS.map(({ beat, label }) => {
             const isActive = activeBeat === beat;
@@ -295,17 +295,27 @@ export function StoryChapters(): React.JSX.Element {
                 type="button"
                 aria-label={label}
                 aria-current={isActive ? 'step' : undefined}
-                data-active={isActive ? 'true' : 'false'}
                 onClick={() => handleJumpToBeat(beat)}
-                style={{
-                  transform: isActive ? 'scale(1.5)' : 'scale(1)',
-                }}
-                className={`size-2.5 rounded-full border transition-transform duration-200 cursor-pointer ${
-                  isActive
-                    ? 'border-accent bg-accent'
-                    : 'border-muted/60 bg-transparent hover:border-ink'
-                }`}
-              />
+                className="group inline-flex min-h-8 items-center gap-2.5 cursor-pointer"
+              >
+                <span
+                  className={`sj-story-index__number font-sans text-[11px] tabular-nums tracking-[0.12em] transition-colors duration-300 ${
+                    isActive
+                      ? 'text-accent'
+                      : 'text-muted/70 group-hover:text-ink'
+                  }`}
+                >
+                  {String(beat).padStart(2, '0')}
+                </span>
+                <span
+                  aria-hidden="true"
+                  className={`sj-story-index__line h-px transition-[width,background-color] duration-300 ${
+                    isActive
+                      ? 'w-7 bg-accent'
+                      : 'w-3 bg-muted/45 group-hover:w-5 group-hover:bg-ink/70'
+                  }`}
+                />
+              </button>
             );
           })}
         </nav>
