@@ -162,6 +162,7 @@ vite.config.ts.timestamp-*
 worktrees/
 .superpowers/
 AGENTS.md
+handoff.md
 archive/
 
 # Testing & Playwright artifacts
