@@ -77,48 +77,14 @@ export function WebGLFallbackCard(): React.JSX.Element {
       className="flex h-full w-full items-center justify-center bg-bg px-6"
     >
       <div className="relative flex max-w-md flex-col items-center border border-hairline bg-surface/55 px-10 py-12 text-center">
-        <svg
+        <img
+          src="/brand/sjewell-logo.png"
+          alt=""
           aria-hidden="true"
-          viewBox="0 0 160 160"
-          className="mb-6 size-32 text-accent"
-          fill="none"
-        >
-          <circle
-            cx="80"
-            cy="22"
-            r="6"
-            stroke="currentColor"
-            strokeWidth="1.25"
-          />
-          <line
-            x1="80"
-            y1="28"
-            x2="80"
-            y2="44"
-            stroke="currentColor"
-            strokeWidth="1.25"
-          />
-          <circle
-            cx="80"
-            cy="88"
-            r="44"
-            stroke="currentColor"
-            strokeWidth="1.5"
-          />
-          <circle
-            cx="80"
-            cy="88"
-            r="35"
-            stroke="currentColor"
-            strokeWidth="0.9"
-            strokeDasharray="2 5"
-          />
-          <polygon
-            points="80,68 94,88 80,108 66,88"
-            stroke="currentColor"
-            strokeWidth="1.25"
-          />
-        </svg>
+          width={400}
+          height={433}
+          className="mb-6 h-24 w-auto object-contain drop-shadow-[0_1px_2px_rgba(44,40,38,0.18)]"
+        />
 
         <p className="text-[11px] uppercase tracking-[0.28em] text-accent mb-2 font-medium">
           {BRAND_CONFIG.name} · 925 Sterling Silver

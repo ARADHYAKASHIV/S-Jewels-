@@ -62,9 +62,16 @@ export function Preloader({ ready }: PreloaderProps): React.JSX.Element | null {
           925 Sterling Silver
         </span>
 
-        <div className="font-serif text-3xl sm:text-4xl font-light tracking-[0.26em] text-ink mb-4">
-          {BRAND_CONFIG.name}
-        </div>
+        <img
+          src="/brand/sjewell-logo.png"
+          alt=""
+          aria-hidden="true"
+          width={400}
+          height={433}
+          fetchPriority="high"
+          className="mb-4 h-24 w-auto object-contain sm:h-28 drop-shadow-[0_1px_2px_rgba(44,40,38,0.18)]"
+        />
+        <span className="visually-hidden">{BRAND_CONFIG.name}</span>
 
         <p className="font-serif italic text-sm sm:text-base font-light tracking-[0.14em] text-muted mb-7">
           {BRAND_CONFIG.tagline}

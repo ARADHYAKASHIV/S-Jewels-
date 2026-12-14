@@ -262,9 +262,17 @@ export function Header(): React.JSX.Element {
           type="button"
           onClick={handleWordmarkClick}
           aria-label="S JEWELL — Scroll to top"
-          className="header-action font-serif text-lg sm:text-xl font-light tracking-[0.22em] text-ink hover:text-accent transition-colors cursor-pointer"
+          className="header-action inline-flex items-center gap-2.5 font-serif text-lg sm:text-xl font-light tracking-[0.22em] text-ink hover:text-accent transition-colors cursor-pointer"
         >
-          {BRAND_CONFIG.name}
+          <img
+            src="/brand/sjewell-logo.png"
+            alt=""
+            aria-hidden="true"
+            width={400}
+            height={433}
+            className="h-7 w-auto object-contain drop-shadow-[0_1px_2px_rgba(44,40,38,0.16)]"
+          />
+          <span>{BRAND_CONFIG.name}</span>
         </button>
 
         <nav aria-label="Primary" className="flex items-center">
