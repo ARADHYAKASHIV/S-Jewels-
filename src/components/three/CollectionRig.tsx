@@ -88,7 +88,7 @@ export function CollectionRig({
     }
 
     if (isTweeningPresetRef.current) {
-      const lambda = reduced ? 100 : 7;
+      const lambda = reduced ? 100 : 10;
       camera.position.set(
         THREE.MathUtils.damp(camera.position.x, desiredPosRef.current.x, lambda, delta),
         THREE.MathUtils.damp(camera.position.y, desiredPosRef.current.y, lambda, delta),

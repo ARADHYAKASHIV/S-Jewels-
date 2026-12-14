@@ -8,6 +8,10 @@ import {
   FinishId,
   StoneId,
 } from '../data/catalog';
+import {
+  getStoryAppearanceForProgress,
+  storyProgressRef,
+} from '../lib/storyTimeline';
 import { useBagStore } from './bag';
 
 export type ChapterId = 'story' | 'collection' | 'purity';
@@ -24,7 +28,9 @@ const PIECE_BY_ID: Record<string, CatalogPiece> = Object.fromEntries(
   CATALOG_PIECES.map((piece) => [piece.id, piece]),
 );
 
-const DEFAULT_PIECE = CATALOG_PIECES[0];
+const DEFAULT_PIECE =
+  CATALOG_PIECES.find((piece) => piece.id === 'celestial-bloom') ??
+  CATALOG_PIECES[0];
 
 export function buildDefaultSelection(piece: CatalogPiece): PieceSelection {
   return {
@@ -89,14 +95,40 @@ export const useUiStore = create<UiState>((set, get) => ({
   setActiveChapter: (chapter) => set({ activeChapter: chapter }),
 
   openCustomizer: (pieceId) => {
-    set((state) => ({
-      customizerOpen: true,
-      studioFocusMode: 'default',
-      activePieceId:
+    set((state) => {
+      const nextPieceId =
         typeof pieceId === 'string' && pieceId.trim().length > 0
           ? pieceId
-          : state.activePieceId,
-    }));
+          : state.activePieceId;
+      const shouldCarryStoryAppearance =
+        state.activeChapter === 'story' && nextPieceId === 'celestial-bloom';
+
+      if (!shouldCarryStoryAppearance) {
+        return {
+          customizerOpen: true,
+          studioFocusMode: 'gem_zoom',
+          activePieceId: nextPieceId,
+        };
+      }
+
+      const { finishId, stoneId } = getStoryAppearanceForProgress(
+        storyProgressRef.current.progress,
+      );
+      const currentSelection = getSelectionForPiece(
+        state.selectionsByPiece,
+        nextPieceId,
+      );
+
+      return {
+        customizerOpen: true,
+        studioFocusMode: 'gem_zoom',
+        activePieceId: nextPieceId,
+        selectionsByPiece: {
+          ...state.selectionsByPiece,
+          [nextPieceId]: { ...currentSelection, finishId, stoneId },
+        },
+      };
+    });
   },
 
   closeCustomizer: () => set({ customizerOpen: false, studioFocusMode: 'default' }),
@@ -156,6 +188,7 @@ useBagStore.subscribe((state, prevState) => {
 
 export function resetUiStoreForTests(): void {
   useBagStore.getState().closeBag();
+  storyProgressRef.current.progress = 0;
   useUiStore.setState({
     activeChapter: 'story',
     customizerOpen: false,

@@ -1,33 +1,23 @@
 'use client';
 
-import React, {
-  createContext,
-  useCallback,
-  useContext,
-  useEffect,
-  useMemo,
-  useState,
-} from 'react';
+import React, { createContext, useContext, useEffect, useMemo } from 'react';
 
-export type ThemeMode = 'dark' | 'light';
+export type ThemeMode = 'dark';
 
 export const THEME_STORAGE_KEY = 'sjewell-theme';
 
-export function resolveInitialTheme(raw: string | null): ThemeMode {
-  if (raw === 'light') {
-    return 'light';
-  }
+export function resolveInitialTheme(_raw: string | null): ThemeMode {
   return 'dark';
 }
 
-function applyThemeToDocument(mode: ThemeMode): void {
+function applyThemeToDocument(): void {
   if (typeof document === 'undefined') {
     return;
   }
-  document.documentElement.dataset.theme = mode;
+  document.documentElement.dataset.theme = 'dark';
   const meta = document.querySelector('meta[name="color-scheme"]');
   if (meta) {
-    meta.setAttribute('content', mode);
+    meta.setAttribute('content', 'dark');
   }
 }
 
@@ -39,52 +29,18 @@ interface ThemeContextValue {
 const ThemeContext = createContext<ThemeContextValue | null>(null);
 
 export function ThemeProvider({ children }: { children: React.ReactNode }) {
-  const [theme, setTheme] = useState<ThemeMode>('dark');
-
   useEffect(() => {
-    let initial: ThemeMode = 'dark';
-    try {
-      initial = resolveInitialTheme(window.localStorage.getItem(THEME_STORAGE_KEY));
-    } catch {
-      initial = 'dark';
-    }
-    setTheme(initial);
-    applyThemeToDocument(initial);
-
-    const handleStorage = (event: StorageEvent) => {
-      if (event.key !== THEME_STORAGE_KEY) {
-        return;
-      }
-      const next = resolveInitialTheme(event.newValue);
-      setTheme(next);
-      applyThemeToDocument(next);
-    };
-
-    window.addEventListener('storage', handleStorage);
-    return () => {
-      window.removeEventListener('storage', handleStorage);
-    };
+    applyThemeToDocument();
   }, []);
 
-  const toggleTheme = useCallback(() => {
-    setTheme((prev) => {
-      const next: ThemeMode = prev === 'dark' ? 'light' : 'dark';
-      try {
-        window.localStorage.setItem(THEME_STORAGE_KEY, next);
-      } catch {
-        // Ignore storage write failures (e.g., restricted/private browsing).
-      }
-      applyThemeToDocument(next);
-      return next;
-    });
-  }, []);
-
-  const value = useMemo(
+  const value = useMemo<ThemeContextValue>(
     () => ({
-      theme,
-      toggleTheme,
+      theme: 'dark',
+      toggleTheme: () => {
+        applyThemeToDocument();
+      },
     }),
-    [theme, toggleTheme],
+    [],
   );
 
   return <ThemeContext.Provider value={value}>{children}</ThemeContext.Provider>;

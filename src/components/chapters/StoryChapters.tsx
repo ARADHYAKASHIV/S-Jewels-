@@ -92,8 +92,9 @@ export function StoryChapters(): React.JSX.Element {
       end: 'bottom bottom',
       scrub: true,
       onUpdate: (self) => {
-        storyProgressRef.current.progress = self.progress;
-        const nextBeat = getBeatFromProgress(self.progress);
+        const clamped = Math.min(1, Math.max(0, self.progress));
+        storyProgressRef.current.progress = clamped;
+        const nextBeat = getBeatFromProgress(clamped);
         setActiveBeat((prev) => (prev === nextBeat ? prev : nextBeat));
       },
     });
@@ -106,12 +107,14 @@ export function StoryChapters(): React.JSX.Element {
 
   const handleJumpToBeat = useCallback(
     (beat: StoryBeat) => {
-      setActiveBeat(beat);
-      storyProgressRef.current.progress = STORY_BEAT_PROGRESS[beat];
-
       const targetEl = beatRefs.current[beat];
       if (!targetEl) {
         return;
+      }
+
+      if (reducedMotion) {
+        storyProgressRef.current.progress = STORY_BEAT_PROGRESS[beat];
+        setActiveBeat(beat);
       }
 
       const lenis = getLenis();
@@ -140,41 +143,52 @@ export function StoryChapters(): React.JSX.Element {
       data-reduced-motion={reducedMotion ? 'true' : 'false'}
       className="relative"
     >
-      {/* Beat 1: Left/center Celeste Halo, right editorial block */}
+      {/* Beat 1: Flagship Atelier Hero — Celestial Bloom left/center, open editorial column right */}
       <div
         ref={(el) => {
           beatRefs.current[1] = el;
         }}
         data-beat="1"
-        className="sj-story-beat relative flex min-h-screen items-center justify-end overflow-hidden px-6 pb-20 pt-28 sm:px-14 lg:px-20"
+        className="sj-story-beat relative flex min-h-screen items-center justify-end overflow-hidden px-6 pb-20 pt-28 sm:px-14 lg:px-24"
       >
+        {/* Subtle chiaroscuro studio spotlight behind Celestial Bloom */}
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute left-[-10%] top-1/2 -translate-y-1/2 h-[38rem] w-[38rem] rounded-full bg-[radial-gradient(circle,rgba(158,107,93,0.12)_0%,rgba(13,12,11,0)_70%)]"
+        />
+
         <span
           aria-hidden="true"
-          className="pointer-events-none select-none font-serif italic font-light text-[clamp(5rem,15vw,13rem)] leading-none tracking-[0.04em] text-ink/[0.07] absolute left-6 top-1/2 -translate-y-1/2"
+          className="pointer-events-none select-none font-serif italic font-light text-[clamp(5.5rem,16vw,14rem)] leading-none tracking-[0.03em] text-ink/[0.05] absolute left-6 top-1/2 -translate-y-1/2"
         >
           {STORY_BEATS[0].watermark}
         </span>
 
-        <div className="pointer-events-auto relative z-10 max-w-lg border border-hairline bg-bg/82 backdrop-blur-md shadow-[0_24px_60px_-24px_rgba(0,0,0,0.28)] px-7 py-8 sm:px-10 sm:py-11">
-          <div className="mb-3 flex items-center justify-between gap-4">
-            <p className="text-[11px] uppercase tracking-[0.28em] text-accent font-medium">
+        <div className="pointer-events-auto relative z-10 max-w-xl border-l border-accent/45 pl-6 sm:pl-10 py-2 bg-gradient-to-r from-bg/70 via-bg/45 to-transparent backdrop-blur-[2px]">
+          <div className="mb-5 flex flex-wrap items-center gap-3 text-[10px] uppercase tracking-[0.3em]">
+            <span className="inline-flex items-center gap-2 text-accent font-medium">
+              <span className="size-1.5 rounded-full bg-accent" aria-hidden="true" />
               {STORY_BEATS[0].eyebrow}
-            </p>
-            <span className="text-[10px] uppercase tracking-[0.22em] text-muted">
-              Interactive 3D · Drag
             </span>
+            <span className="text-hairline" aria-hidden="true">
+              /
+            </span>
+            <span className="text-muted">Celestial Bloom · Drag 3D</span>
           </div>
+
           <h1
             id="story-heading"
             tabIndex={-1}
-            className="font-serif text-3xl sm:text-5xl font-light tracking-[0.06em] text-ink mb-4"
+            className="font-serif text-4xl sm:text-6xl lg:text-[4.25rem] font-light leading-[0.98] tracking-[0.02em] text-ink mb-5"
           >
             {STORY_BEATS[0].heading}
           </h1>
-          <p className="font-serif italic text-base sm:text-lg font-light text-muted mb-4">
+
+          <p className="font-serif italic text-lg sm:text-xl font-light text-ink/80 mb-4">
             &ldquo;{BRAND_CONFIG.tagline}&rdquo;
           </p>
-          <p className="text-sm leading-relaxed text-muted mb-7">
+
+          <p className="text-sm sm:text-[15px] leading-relaxed text-muted max-w-md mb-8">
             {STORY_BEATS[0].body}
           </p>
 
@@ -182,14 +196,25 @@ export function StoryChapters(): React.JSX.Element {
             <button
               type="button"
               onClick={() => scrollToTarget('#collection')}
-              className="inline-flex items-center border border-accent px-5 py-2.5 text-xs uppercase tracking-[0.22em] text-ink hover:bg-accent hover:text-bg transition-colors cursor-pointer"
+              className="inline-flex items-center gap-3 border border-accent bg-accent px-7 py-3.5 text-[11px] uppercase tracking-[0.26em] text-bg hover:bg-ink hover:border-ink transition-colors duration-300 cursor-pointer"
             >
               Explore Collection
             </button>
-            <span className="text-[11px] uppercase tracking-[0.24em] text-muted">
-              Scroll to discover
-            </span>
+            <button
+              type="button"
+              onClick={() => openCustomizer('celestial-bloom')}
+              className="inline-flex items-center border border-hairline px-6 py-3.5 text-[11px] uppercase tracking-[0.24em] text-ink hover:border-accent hover:text-accent transition-colors duration-300 cursor-pointer"
+            >
+              Bespoke 3D
+            </button>
           </div>
+        </div>
+
+        <div className="pointer-events-none absolute bottom-8 left-1/2 -translate-x-1/2 flex flex-col items-center gap-2">
+          <span className="text-[10px] uppercase tracking-[0.28em] text-muted">
+            Scroll to discover
+          </span>
+          <span className="h-5 w-px bg-gradient-to-b from-accent to-transparent" aria-hidden="true" />
         </div>
       </div>
 
@@ -248,7 +273,7 @@ export function StoryChapters(): React.JSX.Element {
           </p>
           <button
             type="button"
-            onClick={() => openCustomizer('celeste-halo')}
+            onClick={() => openCustomizer('celestial-bloom')}
             className="inline-flex items-center border border-accent bg-accent/15 px-6 py-3 text-xs uppercase tracking-[0.22em] text-ink hover:bg-accent hover:text-bg transition-colors cursor-pointer"
           >
             Customize Now

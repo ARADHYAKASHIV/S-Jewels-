@@ -1,11 +1,10 @@
 'use client';
 
 import React, { useEffect } from 'react';
-import { ContactShadows, Environment, Lightformer } from '@react-three/drei';
+import { Environment, Lightformer } from '@react-three/drei';
 import { useThree } from '@react-three/fiber';
 import { Bloom, EffectComposer } from '@react-three/postprocessing';
 import * as THREE from 'three';
-import { useTheme } from '../ThemeProvider';
 
 export const STUDIO_DPR: [number, number] = [1, 2];
 
@@ -41,34 +40,29 @@ export function StudioRig({
   environmentResolution = 256,
 }: StudioRigProps): React.JSX.Element {
   const { gl, setDpr } = useThree();
-  const { theme } = useTheme();
-  const isLight = theme === 'light';
 
   useEffect(() => {
     gl.toneMapping = STUDIO_GL_CONFIG.toneMapping;
-    gl.toneMappingExposure = isLight ? 0.96 : 1.08;
+    gl.toneMappingExposure = 1.08;
     setDpr(STUDIO_DPR);
-  }, [gl, setDpr, isLight]);
+  }, [gl, setDpr]);
 
   return (
     <>
-      <ambientLight
-        intensity={isLight ? 0.18 : 0.24}
-        color={isLight ? '#F2ECE4' : '#F7F3EE'}
-      />
+      <ambientLight intensity={0.24} color="#F7F3EE" />
       <directionalLight
         position={[3.5, 5.2, 4.0]}
-        intensity={isLight ? 1.55 : 1.35}
+        intensity={1.38}
         color="#FFF7EE"
       />
       <directionalLight
         position={[-4.0, 2.5, -2.5]}
-        intensity={isLight ? 0.85 : 0.65}
+        intensity={0.68}
         color="#D6E4FF"
       />
       <pointLight
         position={[0.6, 2.4, 3.2]}
-        intensity={isLight ? 1.25 : 1.1}
+        intensity={1.15}
         distance={12}
         decay={2}
         color="#FFFFFF"
@@ -166,25 +160,11 @@ export function StudioRig({
         />
       </Environment>
 
-      {isLight ? (
-        <ContactShadows
-          position={[0, -0.95, 0]}
-          opacity={0.26}
-          scale={4.5}
-          blur={2.4}
-          far={2.5}
-          resolution={256}
-          color="#2C2826"
-        />
-      ) : null}
-
       {enableEffects ? (
         <EffectComposer multisampling={STUDIO_BLOOM_CONFIG.multisampling}>
           <Bloom
-            luminanceThreshold={
-              isLight ? 1.22 : STUDIO_BLOOM_CONFIG.luminanceThreshold
-            }
-            intensity={isLight ? 0.26 : STUDIO_BLOOM_CONFIG.intensity}
+            luminanceThreshold={STUDIO_BLOOM_CONFIG.luminanceThreshold}
+            intensity={STUDIO_BLOOM_CONFIG.intensity}
             mipmapBlur={STUDIO_BLOOM_CONFIG.mipmapBlur}
           />
         </EffectComposer>

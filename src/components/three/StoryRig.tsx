@@ -12,14 +12,14 @@ import {
 } from '../../lib/storyTimeline';
 import { PieceRenderer } from './PieceRenderer';
 
-const CELESTE_HALO =
-  CATALOG_PIECES.find((piece) => piece.id === 'celeste-halo') ??
+const CELESTIAL_BLOOM =
+  CATALOG_PIECES.find((piece) => piece.id === 'celestial-bloom') ??
   CATALOG_PIECES[0];
 
 /**
- * Isolated Chapter 1 3D stage for Celeste Halo.
- * - Reads `storyProgressRef` every frame (never mutates `useUiStore.selectionsByPiece`)
- * - Supports subtle pointer-hover magnetic tilt and pointer-drag 3D inspection
+ * Isolated Chapter 1 3D stage for Celestial Bloom.
+ * - Reads `storyProgressRef` directly so the 3D pose stays synchronized with page scroll
+ * - Supports pointer-hover magnetic tilt and pointer-drag 3D inspection
  *   that springs back cleanly without trapping vertical page scroll.
  */
 export function StoryRig(): React.JSX.Element {
@@ -138,7 +138,13 @@ export function StoryRig(): React.JSX.Element {
   }, [gl]);
 
   useFrame((state, delta) => {
-    const progress = storyProgressRef.current.progress;
+    const rawProgress = Math.min(
+      1,
+      Math.max(0, storyProgressRef.current.progress),
+    );
+    const reduced = reduceMotionRef.current;
+
+    const progress = rawProgress;
     const nextAppearance = getStoryAppearanceForProgress(progress);
 
     if (
@@ -154,8 +160,7 @@ export function StoryRig(): React.JSX.Element {
     }
 
     const pose = computeStoryPose(progress);
-    const reduced = reduceMotionRef.current;
-    const dampLambda = reduced ? 100 : 7;
+    const dampLambda = reduced ? 100 : 12;
 
     // Spring drag offset back to 0 smoothly once released
     const drag = dragStateRef.current;
@@ -271,7 +276,7 @@ export function StoryRig(): React.JSX.Element {
   return (
     <group ref={groupRef} position={[-0.48, -0.04, 0]}>
       <PieceRenderer
-        piece={CELESTE_HALO}
+        piece={CELESTIAL_BLOOM}
         finishId={appearance.finishId}
         stoneId={appearance.stoneId}
       />

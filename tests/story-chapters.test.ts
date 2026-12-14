@@ -129,10 +129,10 @@ describe('<StoryChapters /> DOM & 3-Dot Pagination', () => {
     fireEvent.click(customizeBtn);
 
     expect(useUiStore.getState().customizerOpen).toBe(true);
-    expect(useUiStore.getState().activePieceId).toBe('celeste-halo');
+    expect(useUiStore.getState().activePieceId).toBe('celestial-bloom');
   });
 
-  it('renders right-edge 3-dot pagination, highlights active beat at scale(1.5), and jumps on click', () => {
+  it('renders right-edge 3-dot pagination and tracks the current beat while scrolling', () => {
     render(React.createElement(StoryChapters));
 
     const dotsNav = screen.getByRole('navigation', { name: 'Story sections' });
@@ -148,13 +148,13 @@ describe('<StoryChapters /> DOM & 3-Dot Pagination', () => {
     expect(dot2.getAttribute('data-active')).toBe('false');
 
     fireEvent.click(dot2);
-    expect(dot2.getAttribute('data-active')).toBe('true');
-    expect(dot2.style.transform).toContain('scale(1.5)');
+    expect(dot1.getAttribute('data-active')).toBe('true');
+    expect(dot2.getAttribute('data-active')).toBe('false');
     expect(Element.prototype.scrollIntoView).toHaveBeenCalled();
 
     fireEvent.click(dot3);
-    expect(dot3.getAttribute('data-active')).toBe('true');
-    expect(dot3.style.transform).toContain('scale(1.5)');
+    expect(dot1.getAttribute('data-active')).toBe('true');
+    expect(dot3.getAttribute('data-active')).toBe('false');
   });
 
   it('hides 3-dot pagination when customizerOpen is true or activeChapter leaves story', () => {

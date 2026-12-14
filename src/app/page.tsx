@@ -38,7 +38,7 @@ export default function HomePage(): React.JSX.Element {
     }
 
     const lenis = new Lenis({
-      lerp: 0.075,
+      lerp: 0.12,
       smoothWheel: true,
       wheelMultiplier: 0.9,
       touchMultiplier: 1.4,

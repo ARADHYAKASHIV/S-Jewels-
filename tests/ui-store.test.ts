@@ -19,16 +19,16 @@ describe('useUiStore', () => {
     resetUiStoreForTests();
   });
 
-  it('initializes with celeste-halo active and catalog defaults for all 10 pieces', () => {
+  it('initializes with celestial-bloom active and catalog defaults for all 10 pieces', () => {
     const state = useUiStore.getState();
 
     expect(state.activeChapter).toBe('story');
     expect(state.customizerOpen).toBe(false);
     expect(state.bagOpen).toBe(false);
-    expect(state.activePieceId).toBe('celeste-halo');
+    expect(state.activePieceId).toBe('celestial-bloom');
     expect(Object.keys(state.selectionsByPiece)).toHaveLength(CATALOG_PIECES.length);
 
-    expect(state.selectionsByPiece['celeste-halo']).toEqual({
+    expect(state.selectionsByPiece['celestial-bloom']).toEqual({
       finishId: '925_silver',
       stoneId: 'clear_diamond',
       size: '16"',
@@ -50,7 +50,7 @@ describe('useUiStore', () => {
 
     store.openCustomizer();
     expect(useUiStore.getState().customizerOpen).toBe(true);
-    expect(useUiStore.getState().activePieceId).toBe('celeste-halo');
+    expect(useUiStore.getState().activePieceId).toBe('celestial-bloom');
 
     store.closeCustomizer();
     expect(useUiStore.getState().customizerOpen).toBe(false);
@@ -178,11 +178,7 @@ describe('Header & Preloader UI', () => {
     fireEvent.click(soundBtn);
     expect(soundBtn.getAttribute('aria-pressed')).toBe('true');
 
-    const themeBtn = screen.getByRole('button', { name: /theme/i });
-    expect(themeBtn.textContent).toContain('LIGHT');
-    fireEvent.click(themeBtn);
-    expect(document.documentElement.dataset.theme).toBe('light');
-    expect(themeBtn.textContent).toContain('DARK');
+    expect(screen.queryByRole('button', { name: /theme/i })).toBeNull();
   });
 
   it('renders Preloader monogram and tagline and dismisses after ready becomes true', () => {

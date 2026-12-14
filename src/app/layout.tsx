@@ -24,20 +24,6 @@ export const metadata: Metadata = {
     'Interactive 3D luxury 925 sterling silver jewelry flagship storefront.',
 };
 
-const themeInitScript = `
-(function() {
-  try {
-    var stored = window.localStorage.getItem('sjewell-theme');
-    var mode = stored === 'light' ? 'light' : 'dark';
-    document.documentElement.dataset.theme = mode;
-    var meta = document.querySelector('meta[name="color-scheme"]');
-    if (meta) meta.setAttribute('content', mode);
-  } catch (e) {
-    document.documentElement.dataset.theme = 'dark';
-  }
-})();
-`;
-
 export default function RootLayout({
   children,
 }: Readonly<{
@@ -47,12 +33,10 @@ export default function RootLayout({
     <html
       lang="en-IN"
       data-theme="dark"
-      suppressHydrationWarning
       className={`${newsreader.variable} ${redHatDisplay.variable}`}
     >
       <head>
-        <meta name="color-scheme" content="dark light" />
-        <script dangerouslySetInnerHTML={{ __html: themeInitScript }} />
+        <meta name="color-scheme" content="dark" />
       </head>
       <body className="min-h-screen bg-bg text-ink font-sans antialiased">
         <ThemeProvider>{children}</ThemeProvider>

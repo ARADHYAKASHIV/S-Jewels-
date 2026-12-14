@@ -2,13 +2,12 @@
 
 import React, { useEffect, useId, useRef, useState } from 'react';
 import { flushSync } from 'react-dom';
-import { Menu, Moon, Sun, Volume2, VolumeX, X } from 'lucide-react';
+import { Menu, Volume2, VolumeX, X } from 'lucide-react';
 import { BRAND_CONFIG } from '../config/brand';
 import { playShimmerChime, playSilverTap } from '../lib/audio';
 import { scrollToTarget } from '../lib/scroll';
 import { calculateBagItemCount, useBagStore } from '../store/bag';
 import { ChapterId, useUiStore } from '../store/ui';
-import { useTheme } from './ThemeProvider';
 
 interface ChapterNavLink {
   id: ChapterId;
@@ -23,13 +22,11 @@ const CHAPTER_LINKS: readonly ChapterNavLink[] = [
 ] as const;
 
 export function Header(): React.JSX.Element {
-  const { theme, toggleTheme } = useTheme();
   const bagItems = useBagStore((state) => state.items);
   const bagCount = calculateBagItemCount(bagItems);
 
   const activeChapter = useUiStore((state) => state.activeChapter);
   const soundEnabled = useUiStore((state) => state.soundEnabled);
-  const setActiveChapter = useUiStore((state) => state.setActiveChapter);
   const openCustomizer = useUiStore((state) => state.openCustomizer);
   const openBag = useUiStore((state) => state.openBag);
   const toggleSound = useUiStore((state) => state.toggleSound);
@@ -189,7 +186,6 @@ export function Header(): React.JSX.Element {
   };
 
   const handleWordmarkClick = () => {
-    setActiveChapter('story');
     if (soundEnabled) {
       playSilverTap();
     }
@@ -198,7 +194,6 @@ export function Header(): React.JSX.Element {
   };
 
   const handleChapterClick = (link: ChapterNavLink) => {
-    setActiveChapter(link.id);
     if (soundEnabled) {
       playSilverTap();
     }
@@ -211,14 +206,7 @@ export function Header(): React.JSX.Element {
       playSilverTap();
     }
     closeMenuPopover();
-    openCustomizer();
-  };
-
-  const handleThemeToggle = () => {
-    if (soundEnabled) {
-      playSilverTap();
-    }
-    toggleTheme();
+    openCustomizer(activeChapter === 'story' ? 'celestial-bloom' : undefined);
   };
 
   const handleSoundToggle = () => {
@@ -240,8 +228,6 @@ export function Header(): React.JSX.Element {
       setMenuOpen((prev) => !prev);
     }
   };
-
-  const nextThemeLabel = theme === 'dark' ? 'LIGHT' : 'DARK';
 
   return (
     <header
@@ -338,20 +324,6 @@ export function Header(): React.JSX.Element {
         </nav>
 
         <div className="flex items-center gap-3 sm:gap-4">
-          <button
-            type="button"
-            onClick={handleThemeToggle}
-            aria-label={`Switch to ${theme === 'dark' ? 'light' : 'dark'} theme`}
-            className="header-action inline-flex items-center gap-1.5 text-[11px] uppercase tracking-[0.2em] text-muted hover:text-ink transition-colors cursor-pointer"
-          >
-            {theme === 'dark' ? (
-              <Sun className="size-3.5" aria-hidden="true" />
-            ) : (
-              <Moon className="size-3.5" aria-hidden="true" />
-            )}
-            <span>{nextThemeLabel}</span>
-          </button>
-
           <button
             type="button"
             onClick={handleSoundToggle}
