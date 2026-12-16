@@ -1,10 +1,11 @@
 'use client';
 
-import React, { useEffect } from 'react';
+import React, { useEffect, useRef } from 'react';
 import { Environment, Lightformer } from '@react-three/drei';
-import { useThree } from '@react-three/fiber';
+import { useFrame, useThree } from '@react-three/fiber';
 import { Bloom, EffectComposer } from '@react-three/postprocessing';
 import * as THREE from 'three';
+import { useUiStore } from '../../store/ui';
 
 export const STUDIO_DPR: [number, number] = [1, 2];
 
@@ -40,29 +41,87 @@ export function StudioRig({
   environmentResolution = 256,
 }: StudioRigProps): React.JSX.Element {
   const { gl, setDpr } = useThree();
+  const ambientRef = useRef<THREE.AmbientLight | null>(null);
+  const keyLightRef = useRef<THREE.DirectionalLight | null>(null);
+  const rimLightRef = useRef<THREE.DirectionalLight | null>(null);
+  const pointLightRef = useRef<THREE.PointLight | null>(null);
 
   useEffect(() => {
     gl.toneMapping = STUDIO_GL_CONFIG.toneMapping;
-    gl.toneMappingExposure = 1.08;
+    gl.toneMappingExposure = 0.72;
     setDpr(STUDIO_DPR);
   }, [gl, setDpr]);
 
+  useFrame((_, delta) => {
+    const phase = useUiStore.getState().preloaderPhase;
+    const isSilhouette = phase === 'loading';
+    const lambda = 2.8;
+
+    const targetAmbient = isSilhouette ? 0.04 : 0.2;
+    const targetKey = isSilhouette ? 0.14 : 1.48;
+    const targetRim = isSilhouette ? 1.25 : 0.78;
+    const targetPoint = isSilhouette ? 0.22 : 1.2;
+    const targetExposure = isSilhouette ? 0.72 : 1.08;
+
+    if (ambientRef.current) {
+      ambientRef.current.intensity = THREE.MathUtils.damp(
+        ambientRef.current.intensity,
+        targetAmbient,
+        lambda,
+        delta,
+      );
+    }
+    if (keyLightRef.current) {
+      keyLightRef.current.intensity = THREE.MathUtils.damp(
+        keyLightRef.current.intensity,
+        targetKey,
+        lambda,
+        delta,
+      );
+    }
+    if (rimLightRef.current) {
+      rimLightRef.current.intensity = THREE.MathUtils.damp(
+        rimLightRef.current.intensity,
+        targetRim,
+        lambda,
+        delta,
+      );
+    }
+    if (pointLightRef.current) {
+      pointLightRef.current.intensity = THREE.MathUtils.damp(
+        pointLightRef.current.intensity,
+        targetPoint,
+        lambda,
+        delta,
+      );
+    }
+    gl.toneMappingExposure = THREE.MathUtils.damp(
+      gl.toneMappingExposure,
+      targetExposure,
+      lambda,
+      delta,
+    );
+  });
+
   return (
     <>
-      <ambientLight intensity={0.2} color="#F7F3EE" />
+      <ambientLight ref={ambientRef} intensity={0.04} color="#F7F3EE" />
       <directionalLight
+        ref={keyLightRef}
         position={[3.5, 5.2, 4.0]}
-        intensity={1.48}
+        intensity={0.14}
         color="#FFF7EE"
       />
       <directionalLight
+        ref={rimLightRef}
         position={[-4.0, 2.5, -2.5]}
-        intensity={0.78}
+        intensity={1.25}
         color="#D6E4FF"
       />
       <pointLight
+        ref={pointLightRef}
         position={[0.6, 2.4, 3.2]}
-        intensity={1.2}
+        intensity={0.22}
         distance={12}
         decay={2}
         color="#FFFFFF"

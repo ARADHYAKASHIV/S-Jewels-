@@ -18,6 +18,8 @@ export type ChapterId = 'story' | 'collection' | 'purity';
 
 export type StudioFocusMode = 'default' | 'gem_zoom' | 'metal_profile';
 
+export type PreloaderPhase = 'loading' | 'gliding' | 'done';
+
 export interface PieceSelection {
   finishId: FinishId;
   stoneId: StoneId;
@@ -68,8 +70,10 @@ export interface UiState {
   activePieceId: string;
   activeCameraPreset: CameraPresetKey;
   studioFocusMode: StudioFocusMode;
+  preloaderPhase: PreloaderPhase;
   selectionsByPiece: Record<string, PieceSelection>;
   setActiveChapter: (chapter: ChapterId) => void;
+  setPreloaderPhase: (phase: PreloaderPhase) => void;
   openCustomizer: (pieceId?: string) => void;
   closeCustomizer: () => void;
   setSelection: (pieceId: string, partial: Partial<PieceSelection>) => void;
@@ -90,9 +94,11 @@ export const useUiStore = create<UiState>((set, get) => ({
   activePieceId: DEFAULT_PIECE.id,
   activeCameraPreset: 'front',
   studioFocusMode: 'default',
+  preloaderPhase: 'loading',
   selectionsByPiece: buildInitialSelectionsByPiece(),
 
   setActiveChapter: (chapter) => set({ activeChapter: chapter }),
+  setPreloaderPhase: (phase) => set({ preloaderPhase: phase }),
 
   openCustomizer: (pieceId) => {
     set((state) => {

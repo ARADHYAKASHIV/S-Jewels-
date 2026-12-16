@@ -14,6 +14,7 @@ import {
 import {
   STUDIO_BLOOM_CONFIG,
   STUDIO_DPR,
+  STUDIO_GL_CONFIG,
   StudioRig,
 } from '../src/components/three/StudioRig';
 
@@ -187,8 +188,12 @@ describe('PBR finish & refractive gemstone material configs', () => {
 });
 
 describe('StudioRig constants', () => {
-  it('exposes DPR [1, 2] and specular-only Bloom configuration', () => {
+  it('exposes DPR [1, 2], ACESFilmic GL config, and specular-only Bloom configuration', () => {
     expect(STUDIO_DPR).toEqual([1, 2]);
+    expect(STUDIO_GL_CONFIG.toneMapping).toBe(THREE.ACESFilmicToneMapping);
+    expect(STUDIO_GL_CONFIG.antialias).toBe(true);
+    expect(STUDIO_GL_CONFIG.powerPreference).toBe('high-performance');
+    expect(STUDIO_BLOOM_CONFIG.luminanceThreshold).toBeGreaterThanOrEqual(1.05);
     expect(STUDIO_BLOOM_CONFIG).toEqual({
       luminanceThreshold: 1.05,
       intensity: 0.45,

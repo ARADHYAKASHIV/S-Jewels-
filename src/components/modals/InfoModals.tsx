@@ -56,23 +56,33 @@ export function InfoModals({
       return;
     }
 
-    const handleOutsideClick = (event: MouseEvent) => {
-      if (!dialog.open) {
-        return;
-      }
+    const isOutside = (event: PointerEvent) => {
       const r = dialog.getBoundingClientRect();
-      if (
+      return (
         event.clientX < r.left ||
         event.clientX > r.right ||
         event.clientY < r.top ||
         event.clientY > r.bottom
-      ) {
-        onClose();
-      }
+      );
     };
 
-    dialog.addEventListener('click', handleOutsideClick);
-    return () => dialog.removeEventListener('click', handleOutsideClick);
+    let pressedOutside = false;
+    const handlePointerDown = (event: PointerEvent) => {
+      pressedOutside = dialog.open && isOutside(event);
+    };
+    const handlePointerUp = (event: PointerEvent) => {
+      if (pressedOutside && dialog.open && isOutside(event)) {
+        onClose();
+      }
+      pressedOutside = false;
+    };
+
+    dialog.addEventListener('pointerdown', handlePointerDown);
+    dialog.addEventListener('pointerup', handlePointerUp);
+    return () => {
+      dialog.removeEventListener('pointerdown', handlePointerDown);
+      dialog.removeEventListener('pointerup', handlePointerUp);
+    };
   }, [activeModal, onClose]);
 
   const handleContactSubmit = (event: React.FormEvent<HTMLFormElement>) => {
@@ -177,7 +187,7 @@ export function InfoModals({
                   autoCapitalize="none"
                   spellCheck={false}
                   placeholder="you@example.com"
-                  className="border border-hairline bg-surface/40 px-3.5 py-2.5 text-sm text-ink placeholder:text-muted/60 focus:border-accent focus:outline-none"
+                  className="border border-hairline bg-surface/40 px-3.5 py-2.5 text-sm text-ink placeholder:text-muted/60 focus:border-accent focus:outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"
                 />
               </div>
 
@@ -194,7 +204,7 @@ export function InfoModals({
                   rows={3}
                   required
                   placeholder="Bespoke sizing, gemstone request, or order inquiry..."
-                  className="border border-hairline bg-surface/40 px-3.5 py-2.5 text-sm text-ink placeholder:text-muted/60 focus:border-accent focus:outline-none"
+                  className="border border-hairline bg-surface/40 px-3.5 py-2.5 text-sm text-ink placeholder:text-muted/60 focus:border-accent focus:outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"
                 />
               </div>
 

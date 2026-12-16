@@ -18,7 +18,9 @@ import { ChapterId, useUiStore } from '@/store/ui';
 
 export default function HomePage(): React.JSX.Element {
   const [sceneReady, setSceneReady] = useState(false);
+  const [webglAvailable, setWebglAvailable] = useState(true);
   const customizerOpen = useUiStore((state) => state.customizerOpen);
+  const preloaderPhase = useUiStore((state) => state.preloaderPhase);
   const setActiveChapter = useUiStore((state) => state.setActiveChapter);
 
   const handleSceneReady = useCallback(() => {
@@ -67,20 +69,20 @@ export default function HomePage(): React.JSX.Element {
     };
   }, []);
 
-  // Pause Lenis scrolling while Chapter 3 fullscreen studio is open.
+  // Pause Lenis scrolling while preloader handoff or Chapter 3 fullscreen studio is active.
   useEffect(() => {
     if (typeof document === 'undefined') {
       return;
     }
     const lenis = getLenis();
-    if (customizerOpen) {
+    if (customizerOpen || preloaderPhase !== 'done') {
       lenis?.stop();
       document.documentElement.classList.add('overflow-hidden');
     } else {
       document.documentElement.classList.remove('overflow-hidden');
       lenis?.start();
     }
-  }, [customizerOpen]);
+  }, [customizerOpen, preloaderPhase]);
 
   // Keep Header active-chapter indicator synced with viewport position.
   useEffect(() => {
@@ -115,18 +117,23 @@ export default function HomePage(): React.JSX.Element {
 
   return (
     <div className="relative min-h-screen bg-bg text-ink">
-      <SceneCanvas onReady={handleSceneReady} />
+      <SceneCanvas
+        onReady={handleSceneReady}
+        onWebglSupportChange={setWebglAvailable}
+      />
 
-      <Preloader ready={sceneReady} />
+      <Preloader ready={sceneReady} webglAvailable={webglAvailable} />
 
-      {!customizerOpen ? <Header /> : null}
+      {!customizerOpen && preloaderPhase !== 'loading' ? <Header /> : null}
 
       <main
         id="main-content"
         className={
           customizerOpen
             ? 'invisible pointer-events-none'
-            : 'relative z-10 pointer-events-none'
+            : preloaderPhase === 'loading'
+              ? 'relative z-10 pointer-events-none opacity-0 transition-opacity duration-500'
+              : 'relative z-10 pointer-events-none opacity-100 transition-opacity duration-700'
         }
       >
         <StoryChapters />

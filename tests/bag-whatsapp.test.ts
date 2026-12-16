@@ -1,4 +1,5 @@
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
+import { BRAND_CONFIG } from '../src/config/brand';
 import { CATALOG_PIECES } from '../src/data/catalog';
 import {
   BAG_STORAGE_KEY,
@@ -253,6 +254,46 @@ describe('bag store (sjewell-bag-v1)', () => {
     expect(freshCorruptModule.useBagStore.getState().items).toEqual([]);
     expect(freshCorruptModule.useBagStore.getState().hydrated).toBe(true);
   });
+
+  it('supports openBag, closeBag, toggleBag, getSubtotalInr, and getTotalCount helpers', () => {
+    const store = useBagStore.getState();
+    store.closeBag();
+    expect(useBagStore.getState().isOpen).toBe(false);
+
+    store.openBag();
+    expect(useBagStore.getState().isOpen).toBe(true);
+
+    store.toggleBag();
+    expect(useBagStore.getState().isOpen).toBe(false);
+
+    store.toggleBag();
+    expect(useBagStore.getState().isOpen).toBe(true);
+
+    store.closeBag();
+    expect(useBagStore.getState().isOpen).toBe(false);
+
+    expect(useBagStore.getState().getSubtotalInr()).toBe(0);
+    expect(useBagStore.getState().getTotalCount()).toBe(0);
+
+    store.addItem({
+      piece: celesteHalo,
+      finishId: '925_silver',
+      stoneId: 'clear_diamond',
+      size: '16"',
+      quantity: 2,
+    });
+    store.addItem({
+      piece: eternalHeart,
+      finishId: 'gold_vermeil',
+      stoneId: 'emerald',
+      size: '18"',
+      quantity: 1,
+    });
+
+    // 2 * 2999 + 1 * 3699 = 9697
+    expect(useBagStore.getState().getTotalCount()).toBe(3);
+    expect(useBagStore.getState().getSubtotalInr()).toBe(9697);
+  });
 });
 
 describe('whatsapp order builder', () => {
@@ -288,6 +329,15 @@ describe('whatsapp order builder', () => {
     const urlFromEnv = buildWhatsAppOrderUrl('Hello S JEWELL');
     expect(urlFromEnv).toBe(
       'https://wa.me/919123456789?text=Hello%20S%20JEWELL',
+    );
+  });
+
+  it('falls back to BRAND_CONFIG.whatsappNumber when no phoneOverride or NEXT_PUBLIC_WHATSAPP_NUMBER is set', () => {
+    delete process.env.NEXT_PUBLIC_WHATSAPP_NUMBER;
+    const expectedDigits = BRAND_CONFIG.whatsappNumber.replace(/\D/g, '');
+    const url = buildWhatsAppOrderUrl('Bespoke inquiry');
+    expect(url).toBe(
+      `https://wa.me/${expectedDigits}?text=Bespoke%20inquiry`,
     );
   });
 

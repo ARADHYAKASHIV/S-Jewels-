@@ -10,6 +10,7 @@ import {
   getStoryAppearanceForProgress,
   storyProgressRef,
 } from '../../lib/storyTimeline';
+import { useUiStore } from '../../store/ui';
 import { PieceRenderer } from './PieceRenderer';
 
 const CELESTIAL_BLOOM =
@@ -28,7 +29,8 @@ export interface StoryRigProps {
 
 export function StoryRig({ active = true }: StoryRigProps): React.JSX.Element {
   const groupRef = useRef<THREE.Group | null>(null);
-  const lookAtTargetRef = useRef(new THREE.Vector3(-0.12, 0, 0));
+  const lookAtTargetRef = useRef(new THREE.Vector3(0, 0, 0));
+  const morphAlphaRef = useRef(0);
   const reduceMotionRef = useRef(false);
   const { camera, gl } = useThree();
 
@@ -173,8 +175,67 @@ export function StoryRig({ active = true }: StoryRigProps): React.JSX.Element {
       setAppearance(updated);
     }
 
-    const pose = computeStoryPose(progress);
-    const dampLambda = reduced ? 100 : 12;
+    const preloaderPhase = useUiStore.getState().preloaderPhase;
+    if (reduced || preloaderPhase === 'done') {
+      morphAlphaRef.current =
+        morphAlphaRef.current >= 0.999 || reduced
+          ? 1
+          : THREE.MathUtils.damp(morphAlphaRef.current, 1, 4.2, delta);
+    } else if (preloaderPhase === 'gliding') {
+      morphAlphaRef.current = THREE.MathUtils.damp(
+        morphAlphaRef.current,
+        1,
+        3.4,
+        delta,
+      );
+    } else {
+      morphAlphaRef.current = 0;
+    }
+
+    const m = morphAlphaRef.current;
+    const morphEase = m * m * m * (m * (m * 6 - 15) + 10);
+
+    const storyPose = computeStoryPose(progress);
+    const preloadPose = {
+      piecePosition: [0, 0.02, 0] as [number, number, number],
+      pieceRotation: [
+        0.08,
+        reduced ? -0.18 : -0.18 + Math.sin(state.clock.elapsedTime * 0.85) * 0.2,
+        0,
+      ] as [number, number, number],
+      pieceScale: 1.1,
+      cameraPosition: [0, 0.08, 3.6] as [number, number, number],
+      cameraTarget: [0, 0, 0] as [number, number, number],
+    };
+
+    const pose =
+      morphEase >= 0.999
+        ? storyPose
+        : {
+            piecePosition: [
+              THREE.MathUtils.lerp(preloadPose.piecePosition[0], storyPose.piecePosition[0], morphEase),
+              THREE.MathUtils.lerp(preloadPose.piecePosition[1], storyPose.piecePosition[1], morphEase),
+              THREE.MathUtils.lerp(preloadPose.piecePosition[2], storyPose.piecePosition[2], morphEase),
+            ] as [number, number, number],
+            pieceRotation: [
+              THREE.MathUtils.lerp(preloadPose.pieceRotation[0], storyPose.pieceRotation[0], morphEase),
+              THREE.MathUtils.lerp(preloadPose.pieceRotation[1], storyPose.pieceRotation[1], morphEase),
+              THREE.MathUtils.lerp(preloadPose.pieceRotation[2], storyPose.pieceRotation[2], morphEase),
+            ] as [number, number, number],
+            pieceScale: THREE.MathUtils.lerp(preloadPose.pieceScale, storyPose.pieceScale, morphEase),
+            cameraPosition: [
+              THREE.MathUtils.lerp(preloadPose.cameraPosition[0], storyPose.cameraPosition[0], morphEase),
+              THREE.MathUtils.lerp(preloadPose.cameraPosition[1], storyPose.cameraPosition[1], morphEase),
+              THREE.MathUtils.lerp(preloadPose.cameraPosition[2], storyPose.cameraPosition[2], morphEase),
+            ] as [number, number, number],
+            cameraTarget: [
+              THREE.MathUtils.lerp(preloadPose.cameraTarget[0], storyPose.cameraTarget[0], morphEase),
+              THREE.MathUtils.lerp(preloadPose.cameraTarget[1], storyPose.cameraTarget[1], morphEase),
+              THREE.MathUtils.lerp(preloadPose.cameraTarget[2], storyPose.cameraTarget[2], morphEase),
+            ] as [number, number, number],
+          };
+
+    const dampLambda = reduced ? 100 : 10;
 
     // Spring drag offset back to 0 smoothly once released
     const drag = dragStateRef.current;
@@ -288,7 +349,7 @@ export function StoryRig({ active = true }: StoryRigProps): React.JSX.Element {
   });
 
   return (
-    <group ref={groupRef} position={[-0.48, -0.04, 0]} visible={active}>
+    <group ref={groupRef} position={[0, 0.02, 0]} visible={active}>
       <PieceRenderer
         piece={CELESTIAL_BLOOM}
         finishId={appearance.finishId}

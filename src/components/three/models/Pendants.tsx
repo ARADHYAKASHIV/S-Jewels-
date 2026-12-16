@@ -1,8 +1,14 @@
 'use client';
 
-import React, { useMemo } from 'react';
+import React, { useEffect, useMemo, useRef } from 'react';
 import * as THREE from 'three';
 import type { FinishId, StoneId } from '../../../data/catalog';
+import {
+  computeCelestialAssembly,
+  preloaderAssemblyRef,
+} from '../../../lib/assemblyTimeline';
+import { prefersReducedMotion } from '../../../lib/scroll';
+import { useUiStore } from '../../../store/ui';
 import { useJewelryMaterials, type JewelryMaterials } from '../materials';
 import {
   CableChainCurve,
@@ -360,6 +366,10 @@ function CelesteSparkPendant({
 function CelestialBloomPendant({
   materials,
 }: VariantRenderProps): React.JSX.Element {
+  const wreathGroupRef = useRef<THREE.Group | null>(null);
+  const leavesGroupRef = useRef<THREE.Group | null>(null);
+  const stonesGroupRef = useRef<THREE.Group | null>(null);
+  const hardwareGroupRef = useRef<THREE.Group | null>(null);
   const outerWreathGeo = useDisposableGeometry(() => {
     const curve = new THREE.CatmullRomCurve3(
       [
@@ -489,59 +499,127 @@ function CelestialBloomPendant({
     [],
   );
 
+  const preloaderPhase = useUiStore((state) => state.preloaderPhase);
+
+  useEffect(() => {
+    const current = computeCelestialAssembly(
+      preloaderPhase === 'done' || prefersReducedMotion()
+        ? 1
+        : preloaderAssemblyRef.current.progress,
+    );
+
+    const writePose = (pose: ReturnType<typeof computeCelestialAssembly>) => {
+      if (wreathGroupRef.current?.scale && wreathGroupRef.current?.position) {
+        wreathGroupRef.current.scale.setScalar(pose.wreathScale);
+        wreathGroupRef.current.position.z = pose.wreathZ;
+      }
+      if (leavesGroupRef.current?.scale && leavesGroupRef.current?.position) {
+        leavesGroupRef.current.scale.setScalar(pose.leavesScale);
+        leavesGroupRef.current.position.z = pose.leavesZ;
+      }
+      if (stonesGroupRef.current?.scale && stonesGroupRef.current?.position) {
+        stonesGroupRef.current.scale.setScalar(pose.stonesScale);
+        stonesGroupRef.current.position.z = pose.stonesZ;
+      }
+      if (hardwareGroupRef.current?.scale && hardwareGroupRef.current?.position) {
+        hardwareGroupRef.current.scale.setScalar(pose.hardwareScale);
+        hardwareGroupRef.current.position.y = pose.hardwareY;
+      }
+    };
+
+    if (preloaderPhase === 'done' || prefersReducedMotion()) {
+      writePose(computeCelestialAssembly(1));
+      return;
+    }
+
+    writePose(current);
+    let lastTime = performance.now();
+    let rafId = 0;
+
+    const tick = (now: number) => {
+      const dt = Math.min(0.05, Math.max(0.001, (now - lastTime) / 1000));
+      lastTime = now;
+      const alpha = 1 - Math.exp(-12 * dt);
+      const target = computeCelestialAssembly(preloaderAssemblyRef.current.progress);
+
+      current.wreathScale += (target.wreathScale - current.wreathScale) * alpha;
+      current.wreathZ += (target.wreathZ - current.wreathZ) * alpha;
+      current.leavesScale += (target.leavesScale - current.leavesScale) * alpha;
+      current.leavesZ += (target.leavesZ - current.leavesZ) * alpha;
+      current.stonesScale += (target.stonesScale - current.stonesScale) * alpha;
+      current.stonesZ += (target.stonesZ - current.stonesZ) * alpha;
+      current.hardwareScale += (target.hardwareScale - current.hardwareScale) * alpha;
+      current.hardwareY += (target.hardwareY - current.hardwareY) * alpha;
+
+      writePose(current);
+      rafId = window.requestAnimationFrame(tick);
+    };
+
+    rafId = window.requestAnimationFrame(tick);
+    return () => window.cancelAnimationFrame(rafId);
+  }, [preloaderPhase]);
+
   return (
     <group>
-      <mesh geometry={outerWreathGeo} material={materials.primaryMetal} />
-      <mesh geometry={innerWreathGeo} material={materials.accentMetal} />
+      <group ref={wreathGroupRef}>
+        <mesh geometry={outerWreathGeo} material={materials.primaryMetal} />
+        <mesh geometry={innerWreathGeo} material={materials.accentMetal} />
+      </group>
 
-      {leafPlacements.map((leaf, idx) => (
-        <mesh
-          key={idx}
-          geometry={leafPetalGeo}
-          material={leaf.accent ? materials.accentMetal : materials.primaryMetal}
-          position={leaf.pos}
-          rotation={leaf.rot}
-          scale={leaf.scale}
+      <group ref={leavesGroupRef}>
+        {leafPlacements.map((leaf, idx) => (
+          <mesh
+            key={idx}
+            geometry={leafPetalGeo}
+            material={leaf.accent ? materials.accentMetal : materials.primaryMetal}
+            position={leaf.pos}
+            rotation={leaf.rot}
+            scale={leaf.scale}
+          />
+        ))}
+      </group>
+
+      <group ref={stonesGroupRef}>
+        <ProngStone
+          position={[-0.18, -0.25, 0.046]}
+          rotation={[Math.PI / 2, 0, 0]}
+          radius={0.105}
+          height={0.088}
+          cut="brilliant"
+          prongCount={4}
+          stoneMaterial={materials.centerStone}
+          metalMaterial={materials.accentMetal}
         />
-      ))}
 
-      <ProngStone
-        position={[-0.18, -0.25, 0.046]}
-        rotation={[Math.PI / 2, 0, 0]}
-        radius={0.105}
-        height={0.088}
-        cut="brilliant"
-        prongCount={4}
-        stoneMaterial={materials.centerStone}
-        metalMaterial={materials.accentMetal}
-      />
+        <PaveRow
+          placements={budPlacements}
+          stoneMaterial={materials.accentStones}
+          beadMaterial={materials.accentMetal}
+        />
+      </group>
 
-      <PaveRow
-        placements={budPlacements}
-        stoneMaterial={materials.accentStones}
-        beadMaterial={materials.accentMetal}
-      />
+      <group ref={hardwareGroupRef}>
+        <SculptedBail
+          variant="tapered"
+          position={[0, 0.5, 0]}
+          height={0.2}
+          primaryMetal={materials.primaryMetal}
+          accentMetal={materials.accentMetal}
+        />
 
-      <SculptedBail
-        variant="tapered"
-        position={[0, 0.5, 0]}
-        height={0.2}
-        primaryMetal={materials.primaryMetal}
-        accentMetal={materials.accentMetal}
-      />
+        <HallmarkPlaque
+          position={[0.19, -0.26, -0.018]}
+          rotation={[0, 0, Math.PI / 4]}
+          scale={0.7}
+          plaqueMaterial={materials.primaryMetal}
+          engraveMaterial={materials.accentMetal}
+        />
 
-      <HallmarkPlaque
-        position={[0.19, -0.26, -0.018]}
-        rotation={[0, 0, Math.PI / 4]}
-        scale={0.7}
-        plaqueMaterial={materials.primaryMetal}
-        engraveMaterial={materials.accentMetal}
-      />
-
-      <CableChainCurve
-        material={materials.primaryMetal}
-        bailPosition={[0, 0.57, 0]}
-      />
+        <CableChainCurve
+          material={materials.primaryMetal}
+          bailPosition={[0, 0.57, 0]}
+        />
+      </group>
     </group>
   );
 }

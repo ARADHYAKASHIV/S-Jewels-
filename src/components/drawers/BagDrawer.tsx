@@ -73,23 +73,33 @@ export function BagDrawer(): React.JSX.Element {
       return;
     }
 
-    const handleOutsideClick = (event: MouseEvent) => {
-      if (!dialog.open) {
-        return;
-      }
+    const isOutside = (event: PointerEvent) => {
       const r = dialog.getBoundingClientRect();
-      if (
+      return (
         event.clientX < r.left ||
         event.clientX > r.right ||
         event.clientY < r.top ||
         event.clientY > r.bottom
-      ) {
-        closeBag();
-      }
+      );
     };
 
-    dialog.addEventListener('click', handleOutsideClick);
-    return () => dialog.removeEventListener('click', handleOutsideClick);
+    let pressedOutside = false;
+    const handlePointerDown = (event: PointerEvent) => {
+      pressedOutside = dialog.open && isOutside(event);
+    };
+    const handlePointerUp = (event: PointerEvent) => {
+      if (pressedOutside && dialog.open && isOutside(event)) {
+        closeBag();
+      }
+      pressedOutside = false;
+    };
+
+    dialog.addEventListener('pointerdown', handlePointerDown);
+    dialog.addEventListener('pointerup', handlePointerUp);
+    return () => {
+      dialog.removeEventListener('pointerdown', handlePointerDown);
+      dialog.removeEventListener('pointerup', handlePointerUp);
+    };
   }, [bagOpen, closeBag]);
 
   const subtotalInr = calculateBagSubtotalInr(items);
@@ -307,7 +317,7 @@ export function BagDrawer(): React.JSX.Element {
                     value={customerName}
                     onChange={(e) => setCustomerName(e.target.value)}
                     placeholder="Your name"
-                    className="w-full border border-hairline bg-bg px-3 py-2 text-xs text-ink placeholder:text-muted/60 focus:border-accent focus:outline-none"
+                    className="w-full border border-hairline bg-bg px-3 py-2 text-xs text-ink placeholder:text-muted/60 focus:border-accent focus:outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"
                   />
                 </div>
 
@@ -327,7 +337,7 @@ export function BagDrawer(): React.JSX.Element {
                     value={customerPhone}
                     onChange={(e) => setCustomerPhone(e.target.value)}
                     placeholder="+91 98..."
-                    className="w-full border border-hairline bg-bg px-3 py-2 text-xs text-ink placeholder:text-muted/60 focus:border-accent focus:outline-none"
+                    className="w-full border border-hairline bg-bg px-3 py-2 text-xs text-ink placeholder:text-muted/60 focus:border-accent focus:outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"
                   />
                 </div>
 
@@ -345,7 +355,7 @@ export function BagDrawer(): React.JSX.Element {
                     value={customerNote}
                     onChange={(e) => setCustomerNote(e.target.value)}
                     placeholder="Gift wrap, engraving, or delivery note"
-                    className="w-full border border-hairline bg-bg px-3 py-2 text-xs text-ink placeholder:text-muted/60 focus:border-accent focus:outline-none"
+                    className="w-full border border-hairline bg-bg px-3 py-2 text-xs text-ink placeholder:text-muted/60 focus:border-accent focus:outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"
                   />
                 </div>
               </div>

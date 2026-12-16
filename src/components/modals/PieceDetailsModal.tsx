@@ -69,23 +69,33 @@ export function PieceDetailsModal({
       return;
     }
 
-    const handlePointerDown = (event: MouseEvent) => {
-      if (!dialog.open) {
-        return;
-      }
+    const isOutside = (event: PointerEvent) => {
       const r = dialog.getBoundingClientRect();
-      const outside =
+      return (
         event.clientX < r.left ||
         event.clientX > r.right ||
         event.clientY < r.top ||
-        event.clientY > r.bottom;
-      if (outside) {
-        onClose();
-      }
+        event.clientY > r.bottom
+      );
     };
 
-    dialog.addEventListener('click', handlePointerDown);
-    return () => dialog.removeEventListener('click', handlePointerDown);
+    let pressedOutside = false;
+    const handlePointerDown = (event: PointerEvent) => {
+      pressedOutside = dialog.open && isOutside(event);
+    };
+    const handlePointerUp = (event: PointerEvent) => {
+      if (pressedOutside && dialog.open && isOutside(event)) {
+        onClose();
+      }
+      pressedOutside = false;
+    };
+
+    dialog.addEventListener('pointerdown', handlePointerDown);
+    dialog.addEventListener('pointerup', handlePointerUp);
+    return () => {
+      dialog.removeEventListener('pointerdown', handlePointerDown);
+      dialog.removeEventListener('pointerup', handlePointerUp);
+    };
   }, [open, onClose]);
 
   const finish = FINISH_BY_ID[finishId];

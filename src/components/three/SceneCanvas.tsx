@@ -16,6 +16,7 @@ const DEFAULT_PIECE = CATALOG_PIECES[0];
 
 export interface SceneCanvasProps {
   onReady?: () => void;
+  onWebglSupportChange?: (supported: boolean) => void;
   interactive?: boolean;
   children?: React.ReactNode;
 }
@@ -142,6 +143,7 @@ function DefaultBackdropStage({ active = true }: { active?: boolean }): React.JS
 
 export function SceneCanvas({
   onReady,
+  onWebglSupportChange,
   interactive = false,
   children,
 }: SceneCanvasProps): React.JSX.Element {
@@ -166,10 +168,11 @@ export function SceneCanvas({
   useEffect(() => {
     const supported = detectWebGLSupport();
     setWebglStatus(supported ? 'supported' : 'unsupported');
+    onWebglSupportChange?.(supported);
     if (!supported) {
       signalReady();
     }
-  }, [signalReady]);
+  }, [onWebglSupportChange, signalReady]);
 
   useEffect(() => {
     if (webglStatus !== 'supported') {

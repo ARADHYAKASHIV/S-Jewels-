@@ -1,127 +1,163 @@
 'use client';
 
-import React, { useEffect, useState } from 'react';
-import { BRAND_CONFIG } from '../config/brand';
+import React, { useEffect, useRef, useState } from 'react';
+import { preloaderAssemblyRef } from '../lib/assemblyTimeline';
+import { prefersReducedMotion } from '../lib/scroll';
+import { useUiStore } from '../store/ui';
 
 export interface PreloaderProps {
   ready: boolean;
+  webglAvailable?: boolean;
+  onComplete?: () => void;
 }
 
-type PreloaderPhase = 'loading' | 'completing' | 'leaving' | 'done';
+const MIN_SHOWCASE_MS = 1650;
+const HOLD_AT_100_MS = 180;
+const GLIDE_DURATION_MS = 950;
 
-export function Preloader({ ready }: PreloaderProps): React.JSX.Element | null {
-  const [phase, setPhase] = useState<PreloaderPhase>('loading');
-  const [progress, setProgress] = useState<number>(0);
+export function Preloader({
+  ready,
+  webglAvailable = true,
+  onComplete,
+}: PreloaderProps): React.JSX.Element | null {
+  const preloaderPhase = useUiStore((state) => state.preloaderPhase);
+  const setPreloaderPhase = useUiStore((state) => state.setPreloaderPhase);
 
-  useEffect(() => {
-    const raf = window.requestAnimationFrame(() => {
-      setProgress((prev) => (prev < 78 ? 78 : prev));
-    });
-    return () => window.cancelAnimationFrame(raf);
-  }, []);
+  const [percent, setPercent] = useState(0);
+  const mountTimeRef = useRef<number>(Date.now());
+  const readyRef = useRef(ready);
+  readyRef.current = ready;
 
+  // Immediate skip on prefers-reduced-motion once ready (or on mount if already ready).
   useEffect(() => {
     if (!ready) {
       return;
     }
 
-    setProgress(100);
-    setPhase('completing');
+    if (prefersReducedMotion()) {
+      preloaderAssemblyRef.current.progress = 1;
+      setPercent(100);
+      setPreloaderPhase('done');
+      onComplete?.();
+      return;
+    }
 
-    const completeTimer = window.setTimeout(() => {
-      setPhase('leaving');
-    }, 260);
+    const elapsed = Date.now() - mountTimeRef.current;
+    const remainingMinBeat = Math.max(0, MIN_SHOWCASE_MS - elapsed);
+
+    const lockTimer = window.setTimeout(() => {
+      preloaderAssemblyRef.current.progress = 1;
+      setPercent(100);
+    }, remainingMinBeat);
+
+    const glideTimer = window.setTimeout(() => {
+      preloaderAssemblyRef.current.progress = 1;
+      setPercent(100);
+      setPreloaderPhase('gliding');
+    }, remainingMinBeat + HOLD_AT_100_MS);
 
     const doneTimer = window.setTimeout(() => {
-      setPhase('done');
-    }, 700);
+      setPreloaderPhase('done');
+      onComplete?.();
+    }, remainingMinBeat + HOLD_AT_100_MS + GLIDE_DURATION_MS);
 
     return () => {
-      window.clearTimeout(completeTimer);
+      window.clearTimeout(lockTimer);
+      window.clearTimeout(glideTimer);
       window.clearTimeout(doneTimer);
     };
-  }, [ready]);
+  }, [onComplete, ready, setPreloaderPhase]);
 
-  if (phase === 'done') {
+  // Continuously drive floating-point assembly progress via requestAnimationFrame.
+  useEffect(() => {
+    if (preloaderPhase === 'done' || prefersReducedMotion()) {
+      preloaderAssemblyRef.current.progress = 1;
+      return;
+    }
+
+    preloaderAssemblyRef.current.progress = 0;
+    let rafId = 0;
+
+    const tick = () => {
+      const elapsed = Date.now() - mountTimeRef.current;
+      const ratio = Math.min(1, elapsed / MIN_SHOWCASE_MS);
+      // Quintic smootherstep for silky acceleration and deceleration
+      const eased = ratio * ratio * ratio * (ratio * (ratio * 6 - 15) + 10);
+
+      if (readyRef.current && ratio >= 1) {
+        preloaderAssemblyRef.current.progress = 1;
+        setPercent(100);
+        return;
+      }
+
+      const cap = readyRef.current ? 0.99 : 0.92;
+      const continuous = Math.max(
+        preloaderAssemblyRef.current.progress,
+        Math.min(cap, eased * cap),
+      );
+      preloaderAssemblyRef.current.progress = continuous;
+
+      const rounded = Math.round(continuous * 100);
+      setPercent((prev) => (prev >= rounded ? prev : rounded));
+      rafId = window.requestAnimationFrame(tick);
+    };
+
+    rafId = window.requestAnimationFrame(tick);
+    return () => window.cancelAnimationFrame(rafId);
+  }, [preloaderPhase]);
+
+  if (preloaderPhase === 'done') {
     return null;
   }
 
-  const isLeaving = phase === 'leaving';
-  const progressLabel = `${String(progress).padStart(2, '0')}%`;
+  const formattedPercent = `${String(percent).padStart(2, '0')}%`;
+  const isGliding = preloaderPhase === 'gliding';
 
   return (
     <div
-      role="status"
-      aria-live="polite"
-      aria-label="Loading S JEWELL atelier"
-      className={`sj-preloader fixed inset-0 z-50 flex flex-col items-center justify-center bg-bg text-ink px-6 select-none ${
-        isLeaving ? 'is-leaving' : ''
-      }`}
+      role="region"
+      aria-label="Preparing S JEWELL 3D studio"
+      className={`sj-preloader fixed inset-0 z-50 flex flex-col items-center justify-end px-6 pb-12 sm:pb-16 ${
+        webglAvailable ? 'bg-transparent' : 'bg-bg'
+      } ${isGliding ? 'is-gliding pointer-events-none opacity-0' : 'opacity-100'}`}
     >
-      {/* Subtle radial studio halo behind monogram */}
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_center,var(--surface)_0%,transparent_62%)] opacity-70"
-      />
-
-      <div className="relative z-10 flex flex-col items-center text-center max-w-md">
-        <span className="text-[10px] uppercase tracking-[0.42em] text-accent mb-6 font-medium">
-          925 Sterling Atelier
-        </span>
-
-        {/* Native <progress> ring with diamond crest & monogram */}
-        <div className="sj-progress-ring-wrapper mb-6">
-          <progress
-            value={progress}
-            max={100}
-            aria-label="Atelier 3D studio loading progress"
-            aria-valuetext={progressLabel}
-            style={{ '--value': progress } as React.CSSProperties}
-            className="sj-progress-ring"
-          />
-          <div
-            aria-hidden="true"
-            className="sj-progress-ring-content flex flex-col items-center justify-center"
-          >
-            <svg
-              viewBox="0 0 64 64"
-              className="size-10 text-accent mb-1"
+      {!webglAvailable ? (
+        <div
+          className="mb-auto mt-auto flex flex-col items-center justify-center"
+          aria-hidden="true"
+        >
+          <svg viewBox="0 0 96 96" className="size-24 text-ink">
+            <circle
+              cx="48"
+              cy="48"
+              r="38"
               fill="none"
-            >
-              <polygon
-                points="32,6 46,32 32,58 18,32"
-                stroke="currentColor"
-                strokeWidth="1.15"
-              />
-              <polygon
-                points="32,14 40,32 32,50 24,32"
-                stroke="currentColor"
-                strokeWidth="0.7"
-                opacity="0.55"
-              />
-              <line
-                x1="18"
-                y1="32"
-                x2="46"
-                y2="32"
-                stroke="currentColor"
-                strokeWidth="0.7"
-                opacity="0.45"
-              />
-            </svg>
-            <span className="font-sans text-[10px] tabular-nums tracking-[0.26em] text-muted">
-              {progressLabel}
-            </span>
-          </div>
+              stroke="currentColor"
+              strokeOpacity="0.22"
+              strokeWidth="1"
+            />
+            <polygon
+              points="48,14 68,48 48,82 28,48"
+              fill="none"
+              stroke="currentColor"
+              strokeOpacity="0.65"
+              strokeWidth="1"
+            />
+            <circle cx="48" cy="48" r="3" fill="var(--accent)" />
+          </svg>
         </div>
+      ) : null}
 
-        <h2 className="font-serif text-2xl sm:text-3xl font-light tracking-[0.26em] text-ink mb-2">
-          {BRAND_CONFIG.name}
-        </h2>
-
-        <p className="font-serif italic text-xs sm:text-sm font-light tracking-[0.14em] text-muted">
-          {BRAND_CONFIG.tagline}
-        </p>
+      <div className="flex flex-col items-center gap-2">
+        <span
+          aria-hidden="true"
+          className="font-serif text-2xl sm:text-3xl font-light tabular-nums tracking-[0.06em] text-ink"
+        >
+          {formattedPercent}
+        </span>
+        <span role="status" aria-live="polite" className="visually-hidden">
+          {isGliding ? 'Entering S JEWELL studio' : `Loading 3D studio ${formattedPercent}`}
+        </span>
       </div>
     </div>
   );

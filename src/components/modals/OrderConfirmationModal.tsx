@@ -58,23 +58,33 @@ export function OrderConfirmationModal({
       return;
     }
 
-    const handleOutsideClick = (event: MouseEvent) => {
-      if (!dialog.open) {
-        return;
-      }
+    const isOutside = (event: PointerEvent) => {
       const r = dialog.getBoundingClientRect();
-      if (
+      return (
         event.clientX < r.left ||
         event.clientX > r.right ||
         event.clientY < r.top ||
         event.clientY > r.bottom
-      ) {
-        onClose();
-      }
+      );
     };
 
-    dialog.addEventListener('click', handleOutsideClick);
-    return () => dialog.removeEventListener('click', handleOutsideClick);
+    let pressedOutside = false;
+    const handlePointerDown = (event: PointerEvent) => {
+      pressedOutside = dialog.open && isOutside(event);
+    };
+    const handlePointerUp = (event: PointerEvent) => {
+      if (pressedOutside && dialog.open && isOutside(event)) {
+        onClose();
+      }
+      pressedOutside = false;
+    };
+
+    dialog.addEventListener('pointerdown', handlePointerDown);
+    dialog.addEventListener('pointerup', handlePointerUp);
+    return () => {
+      dialog.removeEventListener('pointerdown', handlePointerDown);
+      dialog.removeEventListener('pointerup', handlePointerUp);
+    };
   }, [order, onClose]);
 
   const handleCopy = async () => {

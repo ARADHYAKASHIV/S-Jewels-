@@ -1,6 +1,8 @@
 import type { Metadata } from 'next';
 import { Newsreader, Red_Hat_Display } from 'next/font/google';
 import { ThemeProvider } from '@/components/ThemeProvider';
+import { BRAND_CONFIG } from '@/config/brand';
+import { getSiteUrl } from '@/lib/site';
 import './globals.css';
 
 const newsreader = Newsreader({
@@ -18,10 +20,36 @@ const redHatDisplay = Red_Hat_Display({
   display: 'swap',
 });
 
+const siteTitle = 'S JEWELL — Elegance That Speaks In Silver';
+const siteDescription =
+  'Interactive 3D luxury 925 sterling silver jewelry flagship storefront.';
+
 export const metadata: Metadata = {
-  title: 'S JEWELL — Elegance That Speaks In Silver',
-  description:
-    'Interactive 3D luxury 925 sterling silver jewelry flagship storefront.',
+  metadataBase: new URL(getSiteUrl()),
+  title: siteTitle,
+  description: siteDescription,
+  alternates: {
+    canonical: '/',
+  },
+  keywords: [
+    BRAND_CONFIG.name,
+    '925 sterling silver',
+    'interactive 3D jewelry',
+    'bespoke silver pendants',
+    'India',
+  ],
+  openGraph: {
+    title: siteTitle,
+    description: siteDescription,
+    type: 'website',
+    locale: 'en_IN',
+    siteName: BRAND_CONFIG.name,
+  },
+  twitter: {
+    card: 'summary_large_image',
+    title: siteTitle,
+    description: siteDescription,
+  },
 };
 
 export default function RootLayout({

@@ -181,22 +181,43 @@ describe('Header & Preloader UI', () => {
     expect(screen.queryByRole('button', { name: /theme/i })).toBeNull();
   });
 
-  it('renders Preloader monogram and tagline and dismisses after ready becomes true', () => {
+  it('renders minimalist 00%-100% 3D Preloader, transitions loading -> gliding -> done, and supports SVG fallback', () => {
     vi.useFakeTimers();
-    const { rerender } = render(
-      React.createElement(Preloader, { ready: false }),
+    useUiStore.setState({ preloaderPhase: 'loading' });
+
+    const onComplete = vi.fn();
+    const { rerender, container } = render(
+      React.createElement(Preloader, {
+        ready: false,
+        webglAvailable: false,
+        onComplete,
+      }),
     );
 
-    expect(screen.getByText('S JEWELL')).toBeTruthy();
-    expect(screen.getByText('ELEGANCE THAT SPEAKS IN SILVER.')).toBeTruthy();
+    expect(screen.getByRole('region', { name: /Preparing S JEWELL 3D studio/i })).toBeTruthy();
+    expect(screen.getByText('00%')).toBeTruthy();
+    expect(container.querySelector('svg')).toBeTruthy();
 
-    rerender(React.createElement(Preloader, { ready: true }));
+    rerender(
+      React.createElement(Preloader, {
+        ready: true,
+        webglAvailable: false,
+        onComplete,
+      }),
+    );
 
     act(() => {
-      vi.advanceTimersByTime(800);
+      vi.advanceTimersByTime(1900);
     });
+    expect(useUiStore.getState().preloaderPhase).toBe('gliding');
+    expect(screen.getByText('100%')).toBeTruthy();
 
-    expect(screen.queryByText('ELEGANCE THAT SPEAKS IN SILVER.')).toBeNull();
+    act(() => {
+      vi.advanceTimersByTime(1000);
+    });
+    expect(useUiStore.getState().preloaderPhase).toBe('done');
+    expect(onComplete).toHaveBeenCalledTimes(1);
+    expect(screen.queryByRole('region', { name: /Preparing S JEWELL 3D studio/i })).toBeNull();
     vi.useRealTimers();
   });
 
