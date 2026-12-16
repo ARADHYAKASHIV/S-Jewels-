@@ -2,9 +2,8 @@
 
 import React, { useEffect, useId, useRef, useState } from 'react';
 import { flushSync } from 'react-dom';
-import { Menu, Volume2, VolumeX, X } from 'lucide-react';
-import { BRAND_CONFIG } from '../config/brand';
-import { playShimmerChime, playSilverTap } from '../lib/audio';
+import { Menu, X } from 'lucide-react';
+import { playSilverTap } from '../lib/audio';
 import { scrollToTarget } from '../lib/scroll';
 import { calculateBagItemCount, useBagStore } from '../store/bag';
 import { ChapterId, useUiStore } from '../store/ui';
@@ -29,7 +28,6 @@ export function Header(): React.JSX.Element {
   const soundEnabled = useUiStore((state) => state.soundEnabled);
   const openCustomizer = useUiStore((state) => state.openCustomizer);
   const openBag = useUiStore((state) => state.openBag);
-  const toggleSound = useUiStore((state) => state.toggleSound);
 
   const rawId = useId().replace(/:/g, '');
   const menuId = `site-menu-${rawId}`;
@@ -42,6 +40,7 @@ export function Header(): React.JSX.Element {
   const [isMeasuring, setIsMeasuring] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
   const [popoverSupported, setPopoverSupported] = useState(true);
+  const [scrolled, setScrolled] = useState(false);
   const isWideRef = useRef(true);
 
   useEffect(() => {
@@ -50,6 +49,18 @@ export function Header(): React.JSX.Element {
 
   useEffect(() => {
     useBagStore.getState().hydrate();
+  }, []);
+
+  useEffect(() => {
+    if (typeof window === 'undefined') {
+      return;
+    }
+    const onScroll = () => {
+      setScrolled(window.scrollY > 24);
+    };
+    onScroll();
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => window.removeEventListener('scroll', onScroll);
   }, []);
 
   useEffect(() => {
@@ -209,13 +220,6 @@ export function Header(): React.JSX.Element {
     openCustomizer(activeChapter === 'story' ? 'celestial-bloom' : undefined);
   };
 
-  const handleSoundToggle = () => {
-    const nextEnabled = toggleSound();
-    if (nextEnabled) {
-      playShimmerChime();
-    }
-  };
-
   const handleBagOpen = () => {
     if (soundEnabled) {
       playSilverTap();
@@ -232,7 +236,7 @@ export function Header(): React.JSX.Element {
   return (
     <header
       ref={headerRef}
-      className={`site-header fixed inset-x-0 top-0 z-40 border-b border-hairline bg-bg/85 backdrop-blur-md text-ink ${
+      className={`site-header fixed inset-x-0 top-3 sm:top-4 z-40 pointer-events-none px-4 text-ink ${
         isWide ? 'is-wide' : ''
       } ${isMeasuring ? 'is-measuring' : ''}`}
     >
@@ -242,29 +246,44 @@ export function Header(): React.JSX.Element {
 
       <div
         ref={innerRef}
-        className="header-inner mx-auto flex h-16 max-w-7xl items-center justify-between gap-2 px-4 sm:gap-4 sm:px-8"
+        className={`header-inner pointer-events-auto mx-auto flex h-12 max-w-3xl items-center justify-between gap-2 rounded-full border px-3 sm:gap-5 sm:px-5 transition-[background-color,border-color,box-shadow] duration-300 ${
+          scrolled
+            ? 'border-ink/15 bg-bg/85 backdrop-blur-md shadow-[0_12px_32px_-12px_rgba(0,0,0,0.7)]'
+            : 'border-hairline bg-bg/65 backdrop-blur-md'
+        }`}
       >
         <button
           type="button"
           onClick={handleWordmarkClick}
           aria-label="S JEWELL — Scroll to top"
-          className="header-action inline-flex items-center gap-2 font-serif text-base sm:text-xl font-light tracking-[0.12em] sm:tracking-[0.22em] text-ink hover:text-accent transition-colors cursor-pointer"
+          className="header-action inline-flex items-center justify-center rounded-full p-1.5 text-ink hover:text-accent transition-colors cursor-pointer"
         >
-          <img
-            src="/brand/sjewell-logo.png"
-            alt=""
+          <svg
+            viewBox="0 0 28 28"
+            className="size-6"
+            fill="none"
             aria-hidden="true"
-            width={400}
-            height={433}
-            className="h-7 w-auto object-contain drop-shadow-[0_1px_2px_rgba(44,40,38,0.16)]"
-          />
-          <span>{BRAND_CONFIG.name}</span>
+          >
+            <polygon
+              points="14,2 25,14 14,26 3,14"
+              stroke="currentColor"
+              strokeOpacity="0.85"
+              strokeWidth="1.2"
+            />
+            <polygon
+              points="14,7 20,14 14,21 8,14"
+              stroke="currentColor"
+              strokeOpacity="0.35"
+              strokeWidth="0.9"
+            />
+            <circle cx="14" cy="14" r="2.2" fill="var(--accent)" />
+          </svg>
         </button>
 
         <nav aria-label="Primary" className="flex items-center">
           <button
             type="button"
-            className="menu-button header-action inline-flex items-center gap-1.5 border border-hairline px-3 py-1.5 text-[11px] uppercase tracking-[0.2em] text-ink hover:border-accent transition-colors cursor-pointer"
+            className="menu-button header-action inline-flex items-center gap-1.5 rounded-full border border-hairline px-3 py-1 text-xs tracking-[0.02em] text-ink hover:border-ink/30 transition-colors cursor-pointer"
             {...(popoverSupported
               ? {
                   popoverTarget: menuId,
@@ -300,9 +319,9 @@ export function Header(): React.JSX.Element {
                     type="button"
                     onClick={() => handleChapterClick(link)}
                     aria-current={isCurrent ? 'location' : undefined}
-                    className={`nav-trigger relative inline-flex items-center py-1 text-xs uppercase tracking-[0.2em] transition-colors cursor-pointer ${
+                    className={`nav-trigger relative inline-flex items-center px-2.5 py-1 text-xs tracking-[0.03em] transition-colors cursor-pointer ${
                       isCurrent
-                        ? 'text-ink font-medium'
+                        ? 'text-ink font-medium after:absolute after:inset-x-2.5 after:bottom-0 after:h-px after:bg-accent'
                         : 'text-muted hover:text-ink'
                     }`}
                   >
@@ -311,47 +330,25 @@ export function Header(): React.JSX.Element {
                 </li>
               );
             })}
-            <li>
-              <button
-                type="button"
-                onClick={handleCustomizeClick}
-                className="nav-trigger inline-flex items-center border border-accent/60 px-3 py-1 text-xs uppercase tracking-[0.2em] text-ink hover:bg-accent hover:text-bg transition-colors cursor-pointer"
-              >
-                Customize
-              </button>
-            </li>
           </ul>
         </nav>
 
-        <div className="flex items-center gap-3 sm:gap-4">
-          <button
-            type="button"
-            onClick={handleSoundToggle}
-            aria-pressed={soundEnabled}
-            aria-label={
-              soundEnabled ? 'Mute ambient sound' : 'Unmute ambient sound'
-            }
-            className={`header-action inline-flex items-center gap-1.5 text-[11px] uppercase tracking-[0.2em] transition-colors cursor-pointer ${
-              soundEnabled ? 'text-ink' : 'text-muted hover:text-ink'
-            }`}
-          >
-            {soundEnabled ? (
-              <Volume2 className="size-3.5" aria-hidden="true" />
-            ) : (
-              <VolumeX className="size-3.5" aria-hidden="true" />
-            )}
-            <span className="hidden sm:inline">
-              {soundEnabled ? 'SOUND ON' : 'SOUND'}
-            </span>
-          </button>
-
+        <div className="flex items-center gap-2 sm:gap-3">
           <button
             type="button"
             onClick={handleBagOpen}
             aria-label={`BAG (${bagCount}) — Open shopping bag`}
-            className="header-action inline-flex items-center border border-hairline bg-surface/60 px-3 py-1.5 text-[11px] uppercase tracking-[0.2em] text-ink hover:border-accent transition-colors cursor-pointer"
+            className="header-action inline-flex items-center rounded-full px-2.5 py-1 text-xs tabular-nums tracking-[0.02em] text-muted hover:text-ink transition-colors cursor-pointer"
           >
             BAG ({bagCount})
+          </button>
+
+          <button
+            type="button"
+            onClick={handleCustomizeClick}
+            className="header-action inline-flex items-center rounded-full bg-ink px-3.5 py-1.5 text-xs font-medium tracking-[0.02em] text-bg hover:bg-accent transition-colors cursor-pointer"
+          >
+            Customize
           </button>
         </div>
       </div>

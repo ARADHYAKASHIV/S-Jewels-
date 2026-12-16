@@ -173,11 +173,7 @@ describe('Header & Preloader UI', () => {
     fireEvent.click(screen.getByRole('button', { name: /BAG \(2\)/i }));
     expect(useUiStore.getState().bagOpen).toBe(true);
 
-    const soundBtn = screen.getByRole('button', { name: /sound/i });
-    expect(soundBtn.getAttribute('aria-pressed')).toBe('false');
-    fireEvent.click(soundBtn);
-    expect(soundBtn.getAttribute('aria-pressed')).toBe('true');
-
+    expect(screen.queryByRole('button', { name: /sound/i })).toBeNull();
     expect(screen.queryByRole('button', { name: /theme/i })).toBeNull();
   });
 
