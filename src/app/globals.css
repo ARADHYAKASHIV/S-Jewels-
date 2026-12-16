@@ -12,17 +12,6 @@
   --hairline: rgba(244, 239, 232, 0.14);
 }
 
-:root[data-theme="light"],
-[data-theme="light"] {
-  color-scheme: light;
-  --bg: #FAF8F5;
-  --surface: #EAE6E2;
-  --ink: #2C2826;
-  --muted: #6F6862;
-  --accent: #7D5449;
-  --hairline: rgba(74, 74, 74, 0.16);
-}
-
 @theme inline {
   --font-serif: var(--font-serif);
   --font-sans: var(--font-sans);

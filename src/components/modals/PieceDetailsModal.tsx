@@ -1,8 +1,9 @@
 'use client';
 
-import React, { useEffect, useRef } from 'react';
+import React, { useRef } from 'react';
 import { X } from 'lucide-react';
 import { BRAND_CONFIG } from '../../config/brand';
+import { useDialogBackdropDismiss } from '../../lib/useDialogBackdropDismiss';
 import {
   FINISH_BY_ID,
   STONE_BY_ID,
@@ -33,70 +34,7 @@ export function PieceDetailsModal({
 }: PieceDetailsModalProps): React.JSX.Element {
   const dialogRef = useRef<HTMLDialogElement | null>(null);
 
-  useEffect(() => {
-    const dialog = dialogRef.current;
-    if (!dialog) {
-      return;
-    }
-
-    if (open) {
-      if (!dialog.open) {
-        if (typeof dialog.showModal === 'function') {
-          dialog.showModal();
-        } else {
-          dialog.setAttribute('open', '');
-        }
-      }
-    } else if (dialog.open || dialog.hasAttribute('open')) {
-      if (typeof dialog.close === 'function') {
-        dialog.close();
-      } else {
-        dialog.removeAttribute('open');
-      }
-    }
-  }, [open]);
-
-  // Fallback light-dismiss for browsers without native <dialog closedby="any">
-  useEffect(() => {
-    const dialog = dialogRef.current;
-    if (!dialog || !open) {
-      return;
-    }
-    if (
-      typeof HTMLDialogElement !== 'undefined' &&
-      'closedBy' in HTMLDialogElement.prototype
-    ) {
-      return;
-    }
-
-    const isOutside = (event: PointerEvent) => {
-      const r = dialog.getBoundingClientRect();
-      return (
-        event.clientX < r.left ||
-        event.clientX > r.right ||
-        event.clientY < r.top ||
-        event.clientY > r.bottom
-      );
-    };
-
-    let pressedOutside = false;
-    const handlePointerDown = (event: PointerEvent) => {
-      pressedOutside = dialog.open && isOutside(event);
-    };
-    const handlePointerUp = (event: PointerEvent) => {
-      if (pressedOutside && dialog.open && isOutside(event)) {
-        onClose();
-      }
-      pressedOutside = false;
-    };
-
-    dialog.addEventListener('pointerdown', handlePointerDown);
-    dialog.addEventListener('pointerup', handlePointerUp);
-    return () => {
-      dialog.removeEventListener('pointerdown', handlePointerDown);
-      dialog.removeEventListener('pointerup', handlePointerUp);
-    };
-  }, [open, onClose]);
+  useDialogBackdropDismiss(dialogRef, open, onClose);
 
   const finish = FINISH_BY_ID[finishId];
   const stone = STONE_BY_ID[stoneId];

@@ -3,6 +3,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { Check, Copy, ExternalLink, X } from 'lucide-react';
 import { BRAND_CONFIG } from '../../config/brand';
+import { useDialogBackdropDismiss } from '../../lib/useDialogBackdropDismiss';
 
 export interface OrderConfirmationData {
   orderRef: string;
@@ -20,72 +21,24 @@ export function OrderConfirmationModal({
   onClose,
 }: OrderConfirmationModalProps): React.JSX.Element {
   const dialogRef = useRef<HTMLDialogElement | null>(null);
+  const copiedTimerRef = useRef<number | null>(null);
   const [copied, setCopied] = useState(false);
 
   useEffect(() => {
-    const dialog = dialogRef.current;
-    if (!dialog) {
-      return;
-    }
-
     if (order) {
       setCopied(false);
-      if (!dialog.open) {
-        if (typeof dialog.showModal === 'function') {
-          dialog.showModal();
-        } else {
-          dialog.setAttribute('open', '');
-        }
-      }
-    } else if (dialog.open || dialog.hasAttribute('open')) {
-      if (typeof dialog.close === 'function') {
-        dialog.close();
-      } else {
-        dialog.removeAttribute('open');
-      }
     }
   }, [order]);
 
   useEffect(() => {
-    const dialog = dialogRef.current;
-    if (!dialog || !order) {
-      return;
-    }
-    if (
-      typeof HTMLDialogElement !== 'undefined' &&
-      'closedBy' in HTMLDialogElement.prototype
-    ) {
-      return;
-    }
-
-    const isOutside = (event: PointerEvent) => {
-      const r = dialog.getBoundingClientRect();
-      return (
-        event.clientX < r.left ||
-        event.clientX > r.right ||
-        event.clientY < r.top ||
-        event.clientY > r.bottom
-      );
-    };
-
-    let pressedOutside = false;
-    const handlePointerDown = (event: PointerEvent) => {
-      pressedOutside = dialog.open && isOutside(event);
-    };
-    const handlePointerUp = (event: PointerEvent) => {
-      if (pressedOutside && dialog.open && isOutside(event)) {
-        onClose();
-      }
-      pressedOutside = false;
-    };
-
-    dialog.addEventListener('pointerdown', handlePointerDown);
-    dialog.addEventListener('pointerup', handlePointerUp);
     return () => {
-      dialog.removeEventListener('pointerdown', handlePointerDown);
-      dialog.removeEventListener('pointerup', handlePointerUp);
+      if (copiedTimerRef.current !== null) {
+        window.clearTimeout(copiedTimerRef.current);
+      }
     };
-  }, [order, onClose]);
+  }, []);
+
+  useDialogBackdropDismiss(dialogRef, Boolean(order), onClose);
 
   const handleCopy = async () => {
     if (!order) {
@@ -100,7 +53,13 @@ export function OrderConfirmationModal({
         await navigator.clipboard.writeText(order.summaryText);
       }
       setCopied(true);
-      window.setTimeout(() => setCopied(false), 2000);
+      if (copiedTimerRef.current !== null) {
+        window.clearTimeout(copiedTimerRef.current);
+      }
+      copiedTimerRef.current = window.setTimeout(() => {
+        copiedTimerRef.current = null;
+        setCopied(false);
+      }, 2000);
     } catch {
       setCopied(false);
     }

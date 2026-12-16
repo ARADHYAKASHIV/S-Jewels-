@@ -5,12 +5,10 @@ import { OrbitControls } from '@react-three/drei';
 import { useFrame, useThree } from '@react-three/fiber';
 import * as THREE from 'three';
 import type { OrbitControls as OrbitControlsImpl } from 'three-stdlib';
-import { CATALOG_PIECES } from '../../data/catalog';
+import { getPieceById } from '../../data/catalog';
 import { prefersReducedMotion } from '../../lib/scroll';
 import { getSelectionForPiece, useUiStore } from '../../store/ui';
 import { PieceRenderer } from './PieceRenderer';
-
-const DEFAULT_PIECE = CATALOG_PIECES[0];
 
 /**
  * Chapter 2 3D stage:
@@ -33,8 +31,7 @@ export function CollectionRig({
   const studioFocusMode = useUiStore((state) => state.studioFocusMode);
   const selectionsByPiece = useUiStore((state) => state.selectionsByPiece);
 
-  const piece =
-    CATALOG_PIECES.find((item) => item.id === activePieceId) ?? DEFAULT_PIECE;
+  const piece = getPieceById(activePieceId, 'celeste-halo');
   const selection = getSelectionForPiece(selectionsByPiece, piece.id);
   const resolvedPresetKey = studioMode
     ? studioFocusMode === 'gem_zoom'

@@ -3,6 +3,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { X } from 'lucide-react';
 import { BRAND_CONFIG } from '../../config/brand';
+import { useDialogBackdropDismiss } from '../../lib/useDialogBackdropDismiss';
 
 export type InfoModalType = 'contact' | 'care' | 'privacy' | null;
 
@@ -20,70 +21,13 @@ export function InfoModals({
   const [contactError, setContactError] = useState<string | null>(null);
 
   useEffect(() => {
-    const dialog = dialogRef.current;
-    if (!dialog) {
-      return;
-    }
-
     if (activeModal) {
       setContactSent(false);
       setContactError(null);
-      if (!dialog.open) {
-        if (typeof dialog.showModal === 'function') {
-          dialog.showModal();
-        } else {
-          dialog.setAttribute('open', '');
-        }
-      }
-    } else if (dialog.open || dialog.hasAttribute('open')) {
-      if (typeof dialog.close === 'function') {
-        dialog.close();
-      } else {
-        dialog.removeAttribute('open');
-      }
     }
   }, [activeModal]);
 
-  useEffect(() => {
-    const dialog = dialogRef.current;
-    if (!dialog || !activeModal) {
-      return;
-    }
-    if (
-      typeof HTMLDialogElement !== 'undefined' &&
-      'closedBy' in HTMLDialogElement.prototype
-    ) {
-      return;
-    }
-
-    const isOutside = (event: PointerEvent) => {
-      const r = dialog.getBoundingClientRect();
-      return (
-        event.clientX < r.left ||
-        event.clientX > r.right ||
-        event.clientY < r.top ||
-        event.clientY > r.bottom
-      );
-    };
-
-    let pressedOutside = false;
-    const handlePointerDown = (event: PointerEvent) => {
-      pressedOutside = dialog.open && isOutside(event);
-    };
-    const handlePointerUp = (event: PointerEvent) => {
-      if (pressedOutside && dialog.open && isOutside(event)) {
-        onClose();
-      }
-      pressedOutside = false;
-    };
-
-    dialog.addEventListener('pointerdown', handlePointerDown);
-    dialog.addEventListener('pointerup', handlePointerUp);
-    return () => {
-      dialog.removeEventListener('pointerdown', handlePointerDown);
-      dialog.removeEventListener('pointerup', handlePointerUp);
-    };
-  }, [activeModal, onClose]);
+  useDialogBackdropDismiss(dialogRef, Boolean(activeModal), onClose);
 
   const handleContactSubmit = (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault();

@@ -7,6 +7,7 @@ import {
   CameraPresetKey,
   FinishId,
   StoneId,
+  getPieceById,
 } from '../data/catalog';
 import {
   getStoryAppearanceForProgress,
@@ -30,9 +31,7 @@ const PIECE_BY_ID: Record<string, CatalogPiece> = Object.fromEntries(
   CATALOG_PIECES.map((piece) => [piece.id, piece]),
 );
 
-const DEFAULT_PIECE =
-  CATALOG_PIECES.find((piece) => piece.id === 'celestial-bloom') ??
-  CATALOG_PIECES[0];
+const DEFAULT_PIECE = getPieceById('celestial-bloom');
 
 export function buildDefaultSelection(piece: CatalogPiece): PieceSelection {
   return {
@@ -66,7 +65,6 @@ export interface UiState {
   activeChapter: ChapterId;
   customizerOpen: boolean;
   bagOpen: boolean;
-  soundEnabled: boolean;
   activePieceId: string;
   activeCameraPreset: CameraPresetKey;
   studioFocusMode: StudioFocusMode;
@@ -82,15 +80,12 @@ export interface UiState {
   setStudioFocusMode: (mode: StudioFocusMode) => void;
   openBag: () => void;
   closeBag: () => void;
-  setSoundEnabled: (enabled: boolean) => void;
-  toggleSound: () => boolean;
 }
 
-export const useUiStore = create<UiState>((set, get) => ({
+export const useUiStore = create<UiState>((set) => ({
   activeChapter: 'story',
   customizerOpen: false,
   bagOpen: false,
-  soundEnabled: false,
   activePieceId: DEFAULT_PIECE.id,
   activeCameraPreset: 'front',
   studioFocusMode: 'default',
@@ -173,14 +168,6 @@ export const useUiStore = create<UiState>((set, get) => ({
     useBagStore.getState().closeBag();
     set({ bagOpen: false });
   },
-
-  setSoundEnabled: (enabled) => set({ soundEnabled: enabled }),
-
-  toggleSound: () => {
-    const next = !get().soundEnabled;
-    set({ soundEnabled: next });
-    return next;
-  },
 }));
 
 useBagStore.subscribe((state, prevState) => {
@@ -199,7 +186,6 @@ export function resetUiStoreForTests(): void {
     activeChapter: 'story',
     customizerOpen: false,
     bagOpen: false,
-    soundEnabled: false,
     activePieceId: DEFAULT_PIECE.id,
     activeCameraPreset: 'front',
     studioFocusMode: 'default',

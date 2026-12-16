@@ -1,13 +1,13 @@
 'use client';
 
-import React, { useCallback, useEffect, useState } from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { Gem, Layers, LayoutGrid, X } from 'lucide-react';
 import {
   CATALOG_PIECES,
   FINISHES,
   STONES,
+  getPieceById,
 } from '../../data/catalog';
-import { playShimmerChime, playSilverTap } from '../../lib/audio';
 import { calculatePiecePricing, formatInr } from '../../lib/pricing';
 import { useBagStore } from '../../store/bag';
 import { getSelectionForPiece, useUiStore } from '../../store/ui';
@@ -18,7 +18,6 @@ export function CustomizerOverlay(): React.JSX.Element | null {
   const customizerOpen = useUiStore((state) => state.customizerOpen);
   const activePieceId = useUiStore((state) => state.activePieceId);
   const selectionsByPiece = useUiStore((state) => state.selectionsByPiece);
-  const soundEnabled = useUiStore((state) => state.soundEnabled);
 
   const closeCustomizer = useUiStore((state) => state.closeCustomizer);
   const setSelection = useUiStore((state) => state.setSelection);
@@ -27,6 +26,15 @@ export function CustomizerOverlay(): React.JSX.Element | null {
 
   const [activeDrawer, setActiveDrawer] = useState<StudioDrawer>('stone');
   const [justAdded, setJustAdded] = useState(false);
+  const justAddedTimerRef = useRef<number | null>(null);
+
+  useEffect(() => {
+    return () => {
+      if (justAddedTimerRef.current !== null) {
+        window.clearTimeout(justAddedTimerRef.current);
+      }
+    };
+  }, []);
 
   useEffect(() => {
     if (!customizerOpen) {
@@ -46,9 +54,7 @@ export function CustomizerOverlay(): React.JSX.Element | null {
     return () => window.removeEventListener('keydown', handleKeyDown);
   }, [customizerOpen, closeCustomizer]);
 
-  const activePiece =
-    CATALOG_PIECES.find((piece) => piece.id === activePieceId) ??
-    CATALOG_PIECES[0];
+  const activePiece = getPieceById(activePieceId);
   const selection = getSelectionForPiece(selectionsByPiece, activePiece.id);
   const pricing = calculatePiecePricing(
     activePiece,
@@ -69,11 +75,8 @@ export function CustomizerOverlay(): React.JSX.Element | null {
         }
         return next;
       });
-      if (soundEnabled) {
-        playSilverTap();
-      }
     },
-    [setStudioFocusMode, soundEnabled],
+    [setStudioFocusMode],
   );
 
   const handleAddToBag = useCallback(() => {
@@ -85,19 +88,14 @@ export function CustomizerOverlay(): React.JSX.Element | null {
       quantity: 1,
     });
     setJustAdded(true);
-    if (soundEnabled) {
-      playShimmerChime();
+    if (justAddedTimerRef.current !== null) {
+      window.clearTimeout(justAddedTimerRef.current);
     }
-    window.setTimeout(() => {
+    justAddedTimerRef.current = window.setTimeout(() => {
+      justAddedTimerRef.current = null;
       setJustAdded(false);
     }, 1500);
-  }, [
-    activePiece,
-    selection.finishId,
-    selection.size,
-    selection.stoneId,
-    soundEnabled,
-  ]);
+  }, [activePiece, selection.finishId, selection.size, selection.stoneId]);
 
   if (!customizerOpen) {
     return null;
@@ -174,11 +172,8 @@ export function CustomizerOverlay(): React.JSX.Element | null {
                     title={stone.label}
                     onClick={() => {
                       setSelection(activePiece.id, { stoneId: stone.id });
-                      if (soundEnabled) {
-                        playShimmerChime();
-                      }
                     }}
-                    className={`flex items-center gap-2 border px-2.5 py-1.5 text-[11px] tracking-[0.12em] transition-all cursor-pointer ${
+                    className={`flex items-center gap-2 border px-3 py-2 text-xs tracking-[0.02em] transition-colors cursor-pointer ${
                       isSelected
                         ? 'border-accent bg-accent/15 text-ink'
                         : 'border-hairline bg-surface/40 text-muted hover:border-ink hover:text-ink'
@@ -221,11 +216,8 @@ export function CustomizerOverlay(): React.JSX.Element | null {
                     title={finish.label}
                     onClick={() => {
                       setSelection(activePiece.id, { finishId: finish.id });
-                      if (soundEnabled) {
-                        playSilverTap();
-                      }
                     }}
-                    className={`flex items-center gap-2 border px-3 py-1.5 text-[11px] tracking-[0.12em] transition-all cursor-pointer ${
+                    className={`flex items-center gap-2 border px-3 py-2 text-xs tracking-[0.02em] transition-colors cursor-pointer ${
                       isSelected
                         ? 'border-accent bg-accent/15 text-ink'
                         : 'border-hairline bg-surface/40 text-muted hover:border-ink hover:text-ink'
@@ -271,11 +263,8 @@ export function CustomizerOverlay(): React.JSX.Element | null {
                     onClick={() => {
                       setActivePieceId(piece.id);
                       setStudioFocusMode('default');
-                      if (soundEnabled) {
-                        playSilverTap();
-                      }
                     }}
-                    className={`border px-2.5 py-1.5 text-[11px] tracking-[0.1em] transition-colors cursor-pointer ${
+                    className={`border px-3 py-2 text-xs tracking-[0.02em] transition-colors cursor-pointer ${
                       isSelected
                         ? 'border-accent bg-accent text-bg'
                         : 'border-hairline bg-surface/40 text-muted hover:border-ink hover:text-ink'

@@ -3,7 +3,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { useFrame, useThree } from '@react-three/fiber';
 import * as THREE from 'three';
-import { CATALOG_PIECES, type FinishId, type StoneId } from '../../data/catalog';
+import { getPieceById, type FinishId, type StoneId } from '../../data/catalog';
 import { prefersReducedMotion } from '../../lib/scroll';
 import {
   computeStoryPose,
@@ -13,9 +13,7 @@ import {
 import { useUiStore } from '../../store/ui';
 import { PieceRenderer } from './PieceRenderer';
 
-const CELESTIAL_BLOOM =
-  CATALOG_PIECES.find((piece) => piece.id === 'celestial-bloom') ??
-  CATALOG_PIECES[0];
+const CELESTIAL_BLOOM = getPieceById('celestial-bloom');
 
 /**
  * Isolated Chapter 1 3D stage for Celestial Bloom.

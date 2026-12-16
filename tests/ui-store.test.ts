@@ -11,7 +11,6 @@ import {
 import { Header } from '../src/components/Header';
 import { Preloader } from '../src/components/Preloader';
 import { SceneCanvas } from '../src/components/three/SceneCanvas';
-import { playShimmerChime } from '../src/lib/audio';
 
 describe('useUiStore', () => {
   beforeEach(() => {
@@ -217,14 +216,13 @@ describe('Header & Preloader UI', () => {
     vi.useRealTimers();
   });
 
-  it('renders editorial WebGL fallback card and signals ready when WebGL is unavailable, and safely calls audio shimmer', () => {
+  it('renders editorial WebGL fallback card and signals ready when WebGL is unavailable', () => {
     const onReady = vi.fn();
     render(React.createElement(SceneCanvas, { onReady }));
 
     expect(onReady).toHaveBeenCalledTimes(1);
     expect(screen.getByRole('region', { name: /S JEWELL studio emblem/i })).toBeTruthy();
     expect(screen.getByText('Celeste Halo')).toBeTruthy();
-    expect(() => playShimmerChime()).not.toThrow();
   });
 
   it('keeps Canvas mounted on webglcontextlost and restores live view on webglcontextrestored', async () => {

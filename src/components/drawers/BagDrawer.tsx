@@ -6,6 +6,7 @@ import { BRAND_CONFIG } from '../../config/brand';
 import { FINISH_BY_ID, STONE_BY_ID } from '../../data/catalog';
 import { formatInr } from '../../lib/pricing';
 import { scrollToTarget } from '../../lib/scroll';
+import { useDialogBackdropDismiss } from '../../lib/useDialogBackdropDismiss';
 import {
   buildWhatsAppOrderUrl,
   formatOrderSummaryText,
@@ -38,69 +39,7 @@ export function BagDrawer(): React.JSX.Element {
     useBagStore.getState().hydrate();
   }, []);
 
-  useEffect(() => {
-    const dialog = dialogRef.current;
-    if (!dialog) {
-      return;
-    }
-
-    if (bagOpen) {
-      if (!dialog.open) {
-        if (typeof dialog.showModal === 'function') {
-          dialog.showModal();
-        } else {
-          dialog.setAttribute('open', '');
-        }
-      }
-    } else if (dialog.open || dialog.hasAttribute('open')) {
-      if (typeof dialog.close === 'function') {
-        dialog.close();
-      } else {
-        dialog.removeAttribute('open');
-      }
-    }
-  }, [bagOpen]);
-
-  useEffect(() => {
-    const dialog = dialogRef.current;
-    if (!dialog || !bagOpen) {
-      return;
-    }
-    if (
-      typeof HTMLDialogElement !== 'undefined' &&
-      'closedBy' in HTMLDialogElement.prototype
-    ) {
-      return;
-    }
-
-    const isOutside = (event: PointerEvent) => {
-      const r = dialog.getBoundingClientRect();
-      return (
-        event.clientX < r.left ||
-        event.clientX > r.right ||
-        event.clientY < r.top ||
-        event.clientY > r.bottom
-      );
-    };
-
-    let pressedOutside = false;
-    const handlePointerDown = (event: PointerEvent) => {
-      pressedOutside = dialog.open && isOutside(event);
-    };
-    const handlePointerUp = (event: PointerEvent) => {
-      if (pressedOutside && dialog.open && isOutside(event)) {
-        closeBag();
-      }
-      pressedOutside = false;
-    };
-
-    dialog.addEventListener('pointerdown', handlePointerDown);
-    dialog.addEventListener('pointerup', handlePointerUp);
-    return () => {
-      dialog.removeEventListener('pointerdown', handlePointerDown);
-      dialog.removeEventListener('pointerup', handlePointerUp);
-    };
-  }, [bagOpen, closeBag]);
+  useDialogBackdropDismiss(dialogRef, bagOpen, closeBag);
 
   const subtotalInr = calculateBagSubtotalInr(items);
 

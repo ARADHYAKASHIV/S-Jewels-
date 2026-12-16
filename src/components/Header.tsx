@@ -3,7 +3,6 @@
 import React, { useEffect, useId, useRef, useState } from 'react';
 import { flushSync } from 'react-dom';
 import { Menu, X } from 'lucide-react';
-import { playSilverTap } from '../lib/audio';
 import { scrollToTarget } from '../lib/scroll';
 import { calculateBagItemCount, useBagStore } from '../store/bag';
 import { ChapterId, useUiStore } from '../store/ui';
@@ -25,7 +24,6 @@ export function Header(): React.JSX.Element {
   const bagCount = calculateBagItemCount(bagItems);
 
   const activeChapter = useUiStore((state) => state.activeChapter);
-  const soundEnabled = useUiStore((state) => state.soundEnabled);
   const openCustomizer = useUiStore((state) => state.openCustomizer);
   const openBag = useUiStore((state) => state.openBag);
 
@@ -197,33 +195,21 @@ export function Header(): React.JSX.Element {
   };
 
   const handleWordmarkClick = () => {
-    if (soundEnabled) {
-      playSilverTap();
-    }
     closeMenuPopover();
     scrollToTarget(0);
   };
 
   const handleChapterClick = (link: ChapterNavLink) => {
-    if (soundEnabled) {
-      playSilverTap();
-    }
     closeMenuPopover();
     scrollToTarget(link.target);
   };
 
   const handleCustomizeClick = () => {
-    if (soundEnabled) {
-      playSilverTap();
-    }
     closeMenuPopover();
     openCustomizer(activeChapter === 'story' ? 'celestial-bloom' : undefined);
   };
 
   const handleBagOpen = () => {
-    if (soundEnabled) {
-      playSilverTap();
-    }
     openBag();
   };
 

@@ -368,3 +368,18 @@ export const CATALOG_PIECES: readonly CatalogPiece[] = [
     geometryType: 'halo_hoop_earrings',
   },
 ] as const;
+
+export function getPieceById(
+  id?: string,
+  fallbackId = 'celestial-bloom',
+): CatalogPiece {
+  if (id) {
+    const found = CATALOG_PIECES.find((piece) => piece.id === id);
+    if (found) {
+      return found;
+    }
+  }
+  return (
+    CATALOG_PIECES.find((piece) => piece.id === fallbackId) ?? CATALOG_PIECES[0]
+  );
+}

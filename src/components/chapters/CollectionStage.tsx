@@ -11,7 +11,6 @@ import {
   type CatalogPiece,
   type JewelryCategory,
 } from '../../data/catalog';
-import { playSilverTap } from '../../lib/audio';
 import { calculatePiecePricing, formatInr } from '../../lib/pricing';
 import { useBagStore } from '../../store/bag';
 import { getSelectionForPiece, useUiStore } from '../../store/ui';
@@ -31,7 +30,6 @@ export function CollectionStage(): React.JSX.Element {
   const activePieceId = useUiStore((state) => state.activePieceId);
   const activeCameraPreset = useUiStore((state) => state.activeCameraPreset);
   const selectionsByPiece = useUiStore((state) => state.selectionsByPiece);
-  const soundEnabled = useUiStore((state) => state.soundEnabled);
 
   const setActivePieceId = useUiStore((state) => state.setActivePieceId);
   const setActiveCameraPreset = useUiStore((state) => state.setActiveCameraPreset);
@@ -42,6 +40,15 @@ export function CollectionStage(): React.JSX.Element {
   const [detailsOpen, setDetailsOpen] = useState(false);
   const [sizePopoverOpen, setSizePopoverOpen] = useState(false);
   const [justAdded, setJustAdded] = useState(false);
+  const justAddedTimerRef = useRef<number | null>(null);
+
+  useEffect(() => {
+    return () => {
+      if (justAddedTimerRef.current !== null) {
+        window.clearTimeout(justAddedTimerRef.current);
+      }
+    };
+  }, []);
 
   const sizePopoverRef = useRef<HTMLDivElement | null>(null);
 
@@ -91,11 +98,8 @@ export function CollectionStage(): React.JSX.Element {
       ) {
         setActivePieceId(nextList[0].id);
       }
-      if (soundEnabled) {
-        playSilverTap();
-      }
     },
-    [activePieceId, setActivePieceId, soundEnabled],
+    [activePieceId, setActivePieceId],
   );
 
   const handleStepPiece = useCallback(
@@ -108,11 +112,8 @@ export function CollectionStage(): React.JSX.Element {
         filteredPieces.length;
       setActivePieceId(filteredPieces[nextIdx].id);
       setSizePopoverOpen(false);
-      if (soundEnabled) {
-        playSilverTap();
-      }
     },
-    [activeIndex, filteredPieces, setActivePieceId, soundEnabled],
+    [activeIndex, filteredPieces, setActivePieceId],
   );
 
   // Keyboard ArrowLeft / ArrowRight navigation while viewing Collection chapter
@@ -184,13 +185,14 @@ export function CollectionStage(): React.JSX.Element {
       quantity: 1,
     });
     setJustAdded(true);
-    if (soundEnabled) {
-      playSilverTap();
+    if (justAddedTimerRef.current !== null) {
+      window.clearTimeout(justAddedTimerRef.current);
     }
-    window.setTimeout(() => {
+    justAddedTimerRef.current = window.setTimeout(() => {
+      justAddedTimerRef.current = null;
       setJustAdded(false);
     }, 1600);
-  }, [activePiece, selection.finishId, selection.size, selection.stoneId, soundEnabled]);
+  }, [activePiece, selection.finishId, selection.size, selection.stoneId]);
 
   const categoryCounts = useMemo(() => {
     const counts: Record<CategoryFilter, number> = {
@@ -423,9 +425,6 @@ export function CollectionStage(): React.JSX.Element {
                     title={finish.label}
                     onClick={() => {
                       setSelection(activePiece.id, { finishId: finish.id });
-                      if (soundEnabled) {
-                        playSilverTap();
-                      }
                     }}
                     className={`relative size-8 rounded-full border transition-transform cursor-pointer ${
                       isSelected

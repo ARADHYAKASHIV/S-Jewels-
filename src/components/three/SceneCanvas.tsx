@@ -4,7 +4,7 @@ import React, { Component, useCallback, useEffect, useRef, useState } from 'reac
 import { Canvas, useFrame } from '@react-three/fiber';
 import type * as THREE from 'three';
 import { BRAND_CONFIG } from '../../config/brand';
-import { CATALOG_PIECES } from '../../data/catalog';
+import { CATALOG_PIECES, getPieceById } from '../../data/catalog';
 import { prefersReducedMotion } from '../../lib/scroll';
 import { getSelectionForPiece, useUiStore } from '../../store/ui';
 import { CollectionRig } from './CollectionRig';
@@ -111,8 +111,7 @@ function DefaultBackdropStage({ active = true }: { active?: boolean }): React.JS
   const activePieceId = useUiStore((state) => state.activePieceId);
   const selectionsByPiece = useUiStore((state) => state.selectionsByPiece);
 
-  const piece =
-    CATALOG_PIECES.find((item) => item.id === activePieceId) ?? DEFAULT_PIECE;
+  const piece = getPieceById(activePieceId, 'celeste-halo');
   const selection = getSelectionForPiece(selectionsByPiece, piece.id);
 
   const groupRef = useRef<THREE.Group | null>(null);
