@@ -198,7 +198,7 @@ function SolenneHaloRing({
   materials,
 }: VariantRenderProps): React.JSX.Element {
   const shankGeo = useDisposableGeometry(
-    () => createComfortFitShankGeometry(0.5, 0.575, 0.155, 64),
+    () => createComfortFitShankGeometry(0.5, 0.575, 0.155, 72),
     [],
   );
 
@@ -411,7 +411,7 @@ function VelaEternityBand({
   materials,
 }: VariantRenderProps): React.JSX.Element {
   const innerComfortLinerGeo = useDisposableGeometry(
-    () => createComfortFitShankGeometry(0.5, 0.538, 0.136, 64),
+    () => createComfortFitShankGeometry(0.5, 0.538, 0.136, 72),
     [],
   );
 
@@ -427,8 +427,8 @@ function VelaEternityBand({
 
   const [sharedProngPostGeo, sharedProngTipGeo, scallopArchGeo] =
     useDisposableGeometries(() => {
-      const post = new THREE.CylinderGeometry(0.014, 0.016, 0.072, 10);
-      const tip = new THREE.SphereGeometry(0.0155, 10, 8);
+      const post = new THREE.CylinderGeometry(0.014, 0.016, 0.072, 12);
+      const tip = new THREE.SphereGeometry(0.0155, 12, 10);
       const archCurve = new THREE.CatmullRomCurve3([
         new THREE.Vector3(-0.072, 0.004, 0),
         new THREE.Vector3(-0.036, -0.014, 0),
@@ -650,7 +650,7 @@ function LienTennisBracelet({
     const frame = createTennisBasketFrameGeometry(0.068, 0.02);
     const collet = createTennisBasketFrameGeometry(0.044, 0.016);
     const prong = createTaperedClawProngGeometry(0.064, 0.056, 0.01);
-    const pin = new THREE.CylinderGeometry(0.009, 0.009, 0.056, 8);
+    const pin = new THREE.CylinderGeometry(0.009, 0.009, 0.056, 10);
     pin.rotateZ(Math.PI / 2);
     const stone = createBrilliantCutGeometry(0.061, 0.054);
     return [frame, collet, prong, pin, stone];
@@ -665,8 +665,8 @@ function LienTennisBracelet({
   ] = useDisposableGeometries(() => {
     const box = createBoxClaspHousingGeometry();
     const tongue = new THREE.BoxGeometry(0.09, 0.038, 0.046);
-    const button = new THREE.CylinderGeometry(0.018, 0.018, 0.024, 14);
-    const safety = new THREE.TorusGeometry(0.036, 0.0075, 8, 22);
+    const button = new THREE.CylinderGeometry(0.018, 0.018, 0.024, 18);
+    const safety = new THREE.TorusGeometry(0.036, 0.0075, 10, 26);
     const accent = createBrilliantCutGeometry(0.026, 0.022);
     return [box, tongue, button, safety, accent];
   }, []);
@@ -931,8 +931,8 @@ function HaloHoopEarrings({
     );
     const front = createTaperedTubeGeometry(
       frontCurve,
-      36,
-      12,
+      40,
+      14,
       () => 0.044,
       false,
       1.32,
@@ -961,8 +961,8 @@ function HaloHoopEarrings({
     );
     const back = createTaperedTubeGeometry(
       backCurve,
-      32,
-      12,
+      36,
+      14,
       (u) => 0.032 + 0.008 * Math.sin(u * Math.PI),
       false,
       1.15,
@@ -1014,10 +1014,32 @@ function HaloHoopEarrings({
       1,
     );
 
-    const hinge = new THREE.CylinderGeometry(0.032, 0.032, 0.118, 16);
+    const hinge = new THREE.CylinderGeometry(0.032, 0.032, 0.118, 20);
     hinge.rotateZ(Math.PI / 2);
 
-    const clasp = new THREE.BoxGeometry(0.088, 0.052, 0.044);
+    const claspShape = new THREE.Shape();
+    const chw = 0.038;
+    const chh = 0.02;
+    const cr = 0.006;
+    claspShape.moveTo(-chw + cr, -chh);
+    claspShape.lineTo(chw - cr, -chh);
+    claspShape.quadraticCurveTo(chw, -chh, chw, -chh + cr);
+    claspShape.lineTo(chw, chh - cr);
+    claspShape.quadraticCurveTo(chw, chh, chw - cr, chh);
+    claspShape.lineTo(-chw + cr, chh);
+    claspShape.quadraticCurveTo(-chw, chh, -chw, chh - cr);
+    claspShape.lineTo(-chw, -chh + cr);
+    claspShape.quadraticCurveTo(-chw, -chh, -chw + cr, -chh);
+    const clasp = new THREE.ExtrudeGeometry(claspShape, {
+      depth: 0.034,
+      curveSegments: 8,
+      bevelEnabled: true,
+      bevelThickness: 0.005,
+      bevelSize: 0.005,
+      bevelSegments: 3,
+    });
+    clasp.center();
+    clasp.computeVertexNormals();
 
     return [front, back, rail, pin, hinge, clasp];
   }, []);

@@ -107,7 +107,7 @@ export function CustomizerOverlay(): React.JSX.Element | null {
     <div
       role="region"
       aria-label="3D Customizer Studio"
-      className="fixed inset-0 z-40 pointer-events-none flex flex-col justify-between px-4 py-5 sm:px-8 sm:py-7"
+      className="fixed inset-0 z-50 pointer-events-none flex flex-col justify-between px-4 py-5 sm:px-8 sm:py-7"
     >
       {/* Top Studio Bar */}
       <div className="sj-studio-panel sj-studio-panel--top pointer-events-auto flex flex-wrap items-center justify-between gap-4 border border-hairline bg-bg/85 backdrop-blur-md px-5 py-3.5 shadow-xl">

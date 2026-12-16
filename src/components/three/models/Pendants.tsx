@@ -71,9 +71,9 @@ function CelesteHaloPendant({
 
   const gallerySpokeGeo = useDisposableGeometry(() => {
     const curve = new THREE.CatmullRomCurve3([
-      new THREE.Vector3(0.095, 0, -0.02),
-      new THREE.Vector3(0.18, 0, -0.032),
-      new THREE.Vector3(0.285, 0, -0.022),
+      new THREE.Vector3(0.098, 0, -0.002),
+      new THREE.Vector3(0.18, 0, -0.018),
+      new THREE.Vector3(0.275, 0, -0.012),
     ]);
     return createTaperedTubeGeometry(
       curve,
@@ -338,7 +338,7 @@ function CelesteSparkPendant({
       />
 
       <HallmarkPlaque
-        position={[0, 0.048, -0.022]}
+        position={[0, 0.048, -0.012]}
         scale={0.72}
         plaqueMaterial={materials.primaryMetal}
         engraveMaterial={materials.accentMetal}
@@ -531,7 +531,7 @@ function CelestialBloomPendant({
       />
 
       <HallmarkPlaque
-        position={[0.19, -0.26, -0.024]}
+        position={[0.19, -0.26, -0.018]}
         rotation={[0, 0, Math.PI / 4]}
         scale={0.7}
         plaqueMaterial={materials.primaryMetal}
@@ -649,7 +649,7 @@ function EverlastingLovePendant({
       />
 
       <HallmarkPlaque
-        position={[-0.22, -0.17, -0.026]}
+        position={[-0.22, -0.17, -0.022]}
         rotation={[0, 0, -0.78]}
         scale={0.72}
         plaqueMaterial={materials.primaryMetal}
@@ -892,7 +892,7 @@ function EternalHeartPendant({
       />
 
       <HallmarkPlaque
-        position={[-0.25, -0.17, -0.024]}
+        position={[-0.25, -0.17, -0.022]}
         rotation={[0, 0, -0.68]}
         scale={0.72}
         plaqueMaterial={materials.primaryMetal}

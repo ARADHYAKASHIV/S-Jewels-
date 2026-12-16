@@ -49,32 +49,32 @@ export function StudioRig({
 
   return (
     <>
-      <ambientLight intensity={0.24} color="#F7F3EE" />
+      <ambientLight intensity={0.2} color="#F7F3EE" />
       <directionalLight
         position={[3.5, 5.2, 4.0]}
-        intensity={1.38}
+        intensity={1.48}
         color="#FFF7EE"
       />
       <directionalLight
         position={[-4.0, 2.5, -2.5]}
-        intensity={0.68}
+        intensity={0.78}
         color="#D6E4FF"
       />
       <pointLight
         position={[0.6, 2.4, 3.2]}
-        intensity={1.15}
+        intensity={1.2}
         distance={12}
         decay={2}
         color="#FFFFFF"
       />
 
       <Environment resolution={environmentResolution} frames={1}>
-        <color attach="background" args={['#0B0A09']} />
+        <color attach="background" args={['#080706']} />
 
         {/* Overhead studio ring softbox for circular bezel & crown table reflections */}
         <Lightformer
           form="ring"
-          intensity={2.4}
+          intensity={2.5}
           color="#FFF7EC"
           position={[0, 5.5, 0.8]}
           rotation={[Math.PI / 2, 0, 0]}
@@ -84,75 +84,75 @@ export function StudioRig({
         {/* High-luminance overhead specular strip to spark gemstone facets */}
         <Lightformer
           form="rect"
-          intensity={4.4}
+          intensity={5.2}
           color="#FFFFFF"
           position={[0.8, 4.8, 2.6]}
           rotation={[Math.PI / 3, 0, -0.25]}
-          scale={[4.5, 0.85, 1]}
+          scale={[4.8, 0.65, 1]}
         />
 
         {/* Dark studio contrast flags (black cards) for crisp silver & diamond facet definition */}
         <Lightformer
           form="rect"
-          intensity={0.04}
+          intensity={0.01}
           color="#090807"
           position={[-3.2, -0.4, 4.4]}
           rotation={[0, 0.45, 0]}
-          scale={[2.2, 5.5, 1]}
+          scale={[2.6, 6.0, 1]}
         />
         <Lightformer
           form="rect"
-          intensity={0.04}
+          intensity={0.01}
           color="#090807"
           position={[3.4, -0.4, 4.2]}
           rotation={[0, -0.45, 0]}
-          scale={[2.2, 5.5, 1]}
+          scale={[2.6, 6.0, 1]}
         />
 
         {/* Warm key vertical softbox */}
         <Lightformer
           form="rect"
-          intensity={3.0}
+          intensity={3.6}
           color="#FFF0DC"
           position={[-5.2, 2.2, 2.6]}
           rotation={[0, Math.PI / 3, 0]}
-          scale={[2.2, 6.5, 1]}
+          scale={[2.0, 6.8, 1]}
         />
 
         {/* Cool silver-blue fill softbox for crisp metallic contrast */}
         <Lightformer
           form="rect"
-          intensity={2.2}
+          intensity={2.3}
           color="#D8E6FF"
           position={[5.4, 1.8, 2.2]}
           rotation={[0, -Math.PI / 3, 0]}
-          scale={[2.4, 6.2, 1]}
+          scale={[2.2, 6.2, 1]}
         />
 
         {/* Warm champagne rim strip behind the piece */}
         <Lightformer
           form="rect"
-          intensity={2.8}
+          intensity={3.4}
           color="#FFE8CE"
           position={[-2.6, 3.0, -5.2]}
           rotation={[0.25, 0.45, 0]}
-          scale={[5.2, 1.4, 1]}
+          scale={[5.4, 1.1, 1]}
         />
 
-        {/* Cool rim accent opposite the warm rim */}
+        {/* Cool silver-blue rim accent opposite the warm rim */}
         <Lightformer
           form="rect"
-          intensity={2.0}
-          color="#E4EDFF"
-          position={[3.0, -0.8, -5.0]}
+          intensity={3.1}
+          color="#DCE9FF"
+          position={[3.0, -0.6, -5.0]}
           rotation={[-0.2, -0.5, 0]}
-          scale={[4.2, 1.2, 1]}
+          scale={[4.6, 0.95, 1]}
         />
 
         {/* Subtle warm bounce floor so pavilion facets and undersides stay luminous */}
         <Lightformer
           form="ring"
-          intensity={0.65}
+          intensity={0.5}
           color="#C9B39E"
           position={[0, -4.8, 0]}
           rotation={[-Math.PI / 2, 0, 0]}

@@ -180,3 +180,4 @@ Thumbs.db
 !.vscode/extensions.json
 prd.json
 tasks/
+.planning/

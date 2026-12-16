@@ -356,27 +356,27 @@ export function useJewelryMaterials(
     };
   }, []);
 
-  applyMetalConfig(
-    materials.primaryMetal,
-    finishConfig.primaryColor,
-    finishConfig.roughness,
-    finishConfig,
-  );
-  applyMetalConfig(
-    materials.accentMetal,
-    finishConfig.accentColor,
-    finishConfig.accentRoughness,
-    finishConfig,
-  );
-  applyStoneConfig(materials.centerStone, stoneConfig, false);
-  applyStoneConfig(materials.accentStones, stoneConfig, true);
-
   useEffect(() => {
+    applyMetalConfig(
+      materials.primaryMetal,
+      finishConfig.primaryColor,
+      finishConfig.roughness,
+      finishConfig,
+    );
+    applyMetalConfig(
+      materials.accentMetal,
+      finishConfig.accentColor,
+      finishConfig.accentRoughness,
+      finishConfig,
+    );
+    applyStoneConfig(materials.centerStone, stoneConfig, false);
+    applyStoneConfig(materials.accentStones, stoneConfig, true);
+
     materials.primaryMetal.needsUpdate = true;
     materials.accentMetal.needsUpdate = true;
     materials.centerStone.needsUpdate = true;
     materials.accentStones.needsUpdate = true;
-  }, [materials, finishId, stoneId]);
+  }, [materials, finishConfig, stoneConfig]);
 
   useEffect(() => {
     return () => {

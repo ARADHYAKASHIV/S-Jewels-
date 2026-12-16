@@ -1,7 +1,10 @@
 'use client';
 
 import React, { useCallback, useEffect, useState } from 'react';
+import gsap from 'gsap';
+import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import Lenis from 'lenis';
+import 'lenis/dist/lenis.css';
 import { Header } from '@/components/Header';
 import { Preloader } from '@/components/Preloader';
 import { CollectionStage } from '@/components/chapters/CollectionStage';
@@ -37,23 +40,28 @@ export default function HomePage(): React.JSX.Element {
       return;
     }
 
+    gsap.registerPlugin(ScrollTrigger);
+
     const lenis = new Lenis({
-      lerp: 0.12,
+      autoRaf: false,
+      lerp: 0.1,
       smoothWheel: true,
       wheelMultiplier: 0.9,
       touchMultiplier: 1.4,
     });
     registerLenis(lenis);
 
-    let rafId = 0;
-    const raf = (time: number) => {
-      lenis.raf(time);
-      rafId = window.requestAnimationFrame(raf);
+    lenis.on('scroll', ScrollTrigger.update);
+
+    const update = (time: number) => {
+      lenis.raf(time * 1000);
     };
-    rafId = window.requestAnimationFrame(raf);
+    gsap.ticker.add(update);
+    gsap.ticker.lagSmoothing(0);
 
     return () => {
-      window.cancelAnimationFrame(rafId);
+      gsap.ticker.remove(update);
+      lenis.off('scroll', ScrollTrigger.update);
       registerLenis(null);
       lenis.destroy();
     };

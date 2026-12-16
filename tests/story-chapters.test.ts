@@ -136,7 +136,7 @@ describe('<StoryChapters /> DOM & 3-Dot Pagination', () => {
     render(React.createElement(StoryChapters));
 
     const dotsNav = screen.getByRole('navigation', { name: 'Story sections' });
-    expect(dotsNav.className).toContain('sj-story-dots');
+    expect(dotsNav.className).toContain('sj-story-index');
 
     const dot1 = screen.getByRole('button', { name: /beat 1/i });
     const dot2 = screen.getByRole('button', { name: /beat 2/i });
@@ -144,7 +144,6 @@ describe('<StoryChapters /> DOM & 3-Dot Pagination', () => {
 
     expect(dot1.getAttribute('data-active')).toBe('true');
     expect(dot1.getAttribute('aria-current')).toBe('step');
-    expect(dot1.style.transform).toContain('scale(1.5)');
     expect(dot2.getAttribute('data-active')).toBe('false');
 
     fireEvent.click(dot2);

@@ -232,7 +232,7 @@ export function createOvalChainLinkGeometry(
   }
 
   const curve = new THREE.CatmullRomCurve3(points, true, 'centripetal');
-  const geometry = new THREE.TubeGeometry(curve, 32, wireRadius, 10, true);
+  const geometry = new THREE.TubeGeometry(curve, 36, wireRadius, 12, true);
   geometry.computeVertexNormals();
   geometry.computeBoundingBox();
   geometry.computeBoundingSphere();
@@ -250,11 +250,11 @@ export function createTaperedClawProngGeometry(
 ): THREE.BufferGeometry {
   const curve = new THREE.CatmullRomCurve3(
     [
-      new THREE.Vector3(gemRadius * 0.58, -gemHeight * 0.36, 0),
-      new THREE.Vector3(gemRadius * 0.9, -gemHeight * 0.16, 0),
-      new THREE.Vector3(gemRadius * 1.03, gemHeight * 0.03, 0),
-      new THREE.Vector3(gemRadius * 0.98, gemHeight * 0.22, 0),
-      new THREE.Vector3(gemRadius * 0.78, gemHeight * 0.36, 0),
+      new THREE.Vector3(gemRadius * 0.56, -gemHeight * 0.35, 0),
+      new THREE.Vector3(gemRadius * 0.94, -gemHeight * 0.07, 0),
+      new THREE.Vector3(gemRadius * 1.015, gemHeight * 0.04, 0),
+      new THREE.Vector3(gemRadius * 0.92, gemHeight * 0.2, 0),
+      new THREE.Vector3(gemRadius * 0.75, gemHeight * 0.315, 0),
     ],
     false,
     'centripetal',
@@ -262,17 +262,17 @@ export function createTaperedClawProngGeometry(
 
   return createTaperedTubeGeometry(
     curve,
-    18,
-    10,
+    22,
+    12,
     (u) => {
-      if (u > 0.85) {
-        const tipT = (u - 0.85) / 0.15;
-        return prongRadius * (0.9 - 0.32 * tipT);
+      if (u > 0.78) {
+        const tipT = (u - 0.78) / 0.22;
+        return prongRadius * (0.92 - 0.44 * tipT);
       }
-      return prongRadius * (1.15 - 0.25 * u);
+      return prongRadius * (1.14 - 0.22 * (u / 0.78));
     },
     false,
-    0.9,
+    0.85,
   );
 }
 
@@ -298,11 +298,11 @@ export function createHallmarkPlaqueGeometry(
 
   const geometry = new THREE.ExtrudeGeometry(shape, {
     depth,
-    curveSegments: 20,
+    curveSegments: 24,
     bevelEnabled: true,
     bevelThickness: 0.004,
     bevelSize: 0.004,
-    bevelSegments: 3,
+    bevelSegments: 4,
   });
   geometry.center();
   geometry.computeVertexNormals();
@@ -310,10 +310,11 @@ export function createHallmarkPlaqueGeometry(
 }
 
 /**
- * Builds raised 3D stroke geometry for the iconic "925" sterling silver hallmark.
+ * Builds raised 3D stroke geometry for the iconic "925" sterling silver hallmark
+ * with closed domed ends for crisp macro-zoom legibility.
  */
 export function createHallmark925StrokeGeometries(): THREE.BufferGeometry[] {
-  const strokeRadius = 0.0032;
+  const strokeRadius = 0.0035;
 
   const nineCurve = new THREE.CatmullRomCurve3(
     [
@@ -358,9 +359,9 @@ export function createHallmark925StrokeGeometries(): THREE.BufferGeometry[] {
   );
 
   return [
-    new THREE.TubeGeometry(nineCurve, 18, strokeRadius, 6, false),
-    new THREE.TubeGeometry(twoCurve, 16, strokeRadius, 6, false),
-    new THREE.TubeGeometry(fiveCurve, 18, strokeRadius, 6, false),
+    createTaperedTubeGeometry(nineCurve, 22, 10, () => strokeRadius, false, 0.92),
+    createTaperedTubeGeometry(twoCurve, 20, 10, () => strokeRadius, false, 0.92),
+    createTaperedTubeGeometry(fiveCurve, 22, 10, () => strokeRadius, false, 0.92),
   ];
 }
 
@@ -415,16 +416,16 @@ export function ProngStone({
     const upper = new THREE.TorusGeometry(
       radius * 0.94,
       effectiveProngRadius * 0.72,
-      10,
-      36,
+      12,
+      44,
     );
     upper.rotateX(Math.PI / 2);
 
     const lower = new THREE.TorusGeometry(
       radius * 0.56,
       effectiveProngRadius * 0.68,
-      10,
-      32,
+      12,
+      36,
     );
     lower.rotateX(Math.PI / 2);
 
@@ -510,8 +511,8 @@ export function PaveRow({
   const [unitGemGeometry, unitBeadGeometry, unitSeatGeometry] =
     useDisposableGeometries(() => {
       const gem = createBrilliantCutGeometry(1, 0.78);
-      const bead = new THREE.SphereGeometry(1, 10, 8);
-      const seat = new THREE.TorusGeometry(0.98, 0.16, 8, 20);
+      const bead = new THREE.SphereGeometry(1, 12, 10);
+      const seat = new THREE.TorusGeometry(0.98, 0.16, 10, 28);
       seat.rotateX(Math.PI / 2);
       return [gem, bead, seat];
     }, []);
@@ -834,8 +835,8 @@ export function createSculptedBailGeometry(
     );
     return createTaperedTubeGeometry(
       curve,
-      44,
-      12,
+      48,
+      14,
       (u) => 0.019 + 0.004 * Math.sin(u * Math.PI * 2),
       true,
       0.85,
@@ -845,8 +846,8 @@ export function createSculptedBailGeometry(
   const curve = createTeardropBailCurve(height);
   return createTaperedTubeGeometry(
     curve,
-    48,
-    12,
+    52,
+    14,
     teardropBailWallHalfThickness,
     true,
     (u) => {
@@ -920,7 +921,7 @@ function CarabinerHingeCollar({
   width: number;
 }): React.JSX.Element {
   const hingeCollarGeometry = useDisposableGeometry(
-    () => new THREE.TorusGeometry(0.024, 0.007, 10, 20),
+    () => new THREE.TorusGeometry(0.024, 0.007, 12, 24),
     [],
   );
 
@@ -955,7 +956,7 @@ export function SculptedBail({
   );
 
   const jumpRingGeometry = useDisposableGeometry(
-    () => new THREE.TorusGeometry(0.034, 0.0095, 10, 24),
+    () => new THREE.TorusGeometry(0.034, 0.0095, 12, 32),
     [],
   );
 
@@ -1054,7 +1055,7 @@ export function HallmarkPlaque({
             key={idx}
             geometry={geo}
             material={engraveMaterial}
-            position={[0, 0, 0.0085]}
+            position={[0, 0, 0.0092]}
           />
         ))}
       </group>

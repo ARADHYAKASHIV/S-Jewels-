@@ -1,4 +1,4 @@
-import { describe, it, expect } from 'vitest';
+import { describe, it, expect, vi } from 'vitest';
 import { renderHook, cleanup } from '@testing-library/react';
 import * as THREE from 'three';
 import { FINISHES, STONES, type FinishId, type StoneId } from '../src/data/catalog';
@@ -236,7 +236,17 @@ describe('useJewelryMaterials hook', () => {
     expect(result.current.centerStone.color.getHexString()).toBe('1f9d68');
     expect(result.current.accentStones.color.getHexString()).toBe('1f9d68');
 
+    const primaryDisposeSpy = vi.spyOn(initialPrimary, 'dispose');
+    const accentDisposeSpy = vi.spyOn(initialAccent, 'dispose');
+    const centerStoneDisposeSpy = vi.spyOn(initialCenterStone, 'dispose');
+    const accentStonesDisposeSpy = vi.spyOn(initialAccentStones, 'dispose');
+
     unmount();
     cleanup();
+
+    expect(primaryDisposeSpy).toHaveBeenCalledTimes(1);
+    expect(accentDisposeSpy).toHaveBeenCalledTimes(1);
+    expect(centerStoneDisposeSpy).toHaveBeenCalledTimes(1);
+    expect(accentStonesDisposeSpy).toHaveBeenCalledTimes(1);
   });
 });

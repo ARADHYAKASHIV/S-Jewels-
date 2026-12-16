@@ -242,13 +242,13 @@ export function Header(): React.JSX.Element {
 
       <div
         ref={innerRef}
-        className="header-inner mx-auto flex h-16 max-w-7xl items-center justify-between gap-4 px-5 sm:px-8"
+        className="header-inner mx-auto flex h-16 max-w-7xl items-center justify-between gap-2 px-4 sm:gap-4 sm:px-8"
       >
         <button
           type="button"
           onClick={handleWordmarkClick}
           aria-label="S JEWELL — Scroll to top"
-          className="header-action inline-flex items-center gap-2.5 font-serif text-lg sm:text-xl font-light tracking-[0.22em] text-ink hover:text-accent transition-colors cursor-pointer"
+          className="header-action inline-flex items-center gap-2 font-serif text-base sm:text-xl font-light tracking-[0.12em] sm:tracking-[0.22em] text-ink hover:text-accent transition-colors cursor-pointer"
         >
           <img
             src="/brand/sjewell-logo.png"
