@@ -40,7 +40,11 @@ export function StudioRig({
   enableEffects = true,
   environmentResolution = 256,
 }: StudioRigProps): React.JSX.Element {
-  const { gl, setDpr } = useThree();
+  const { gl, setDpr, size } = useThree();
+  const isCompactViewport = size.width > 0 && size.width < 768;
+  const effectiveEnvResolution = isCompactViewport
+    ? Math.min(environmentResolution, 128)
+    : environmentResolution;
   const ambientRef = useRef<THREE.AmbientLight | null>(null);
   const keyLightRef = useRef<THREE.DirectionalLight | null>(null);
   const rimLightRef = useRef<THREE.DirectionalLight | null>(null);
@@ -49,8 +53,8 @@ export function StudioRig({
   useEffect(() => {
     gl.toneMapping = STUDIO_GL_CONFIG.toneMapping;
     gl.toneMappingExposure = 0.72;
-    setDpr(STUDIO_DPR);
-  }, [gl, setDpr]);
+    setDpr(isCompactViewport ? [1, 1.5] : STUDIO_DPR);
+  }, [gl, setDpr, isCompactViewport]);
 
   useFrame((_, delta) => {
     const phase = useUiStore.getState().preloaderPhase;
@@ -127,7 +131,7 @@ export function StudioRig({
         color="#FFFFFF"
       />
 
-      <Environment resolution={environmentResolution} frames={1}>
+      <Environment resolution={effectiveEnvResolution} frames={1}>
         <color attach="background" args={['#080706']} />
 
         {/* Overhead studio ring softbox for circular bezel & crown table reflections */}
@@ -219,7 +223,7 @@ export function StudioRig({
         />
       </Environment>
 
-      {enableEffects ? (
+      {enableEffects && !isCompactViewport ? (
         <EffectComposer multisampling={STUDIO_BLOOM_CONFIG.multisampling}>
           <Bloom
             luminanceThreshold={STUDIO_BLOOM_CONFIG.luminanceThreshold}

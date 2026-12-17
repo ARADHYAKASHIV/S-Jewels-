@@ -222,7 +222,7 @@ export function Header(): React.JSX.Element {
   return (
     <header
       ref={headerRef}
-      className={`site-header fixed inset-x-0 top-3 sm:top-4 z-40 pointer-events-none px-4 text-ink ${
+      className={`site-header fixed inset-x-0 top-[max(0.75rem,env(safe-area-inset-top))] sm:top-4 z-40 pointer-events-none px-3 sm:px-4 text-ink ${
         isWide ? 'is-wide' : ''
       } ${isMeasuring ? 'is-measuring' : ''}`}
     >
@@ -232,7 +232,7 @@ export function Header(): React.JSX.Element {
 
       <div
         ref={innerRef}
-        className={`header-inner pointer-events-auto mx-auto flex h-12 max-w-3xl items-center justify-between gap-2 rounded-full border px-3 sm:gap-5 sm:px-5 transition-[background-color,border-color,box-shadow] duration-300 ${
+        className={`header-inner pointer-events-auto mx-auto flex h-11 sm:h-12 max-w-3xl items-center justify-between gap-1.5 rounded-full border px-2.5 sm:gap-5 sm:px-5 transition-[background-color,border-color,box-shadow] duration-300 ${
           scrolled
             ? 'border-ink/15 bg-bg/85 backdrop-blur-md shadow-[0_12px_32px_-12px_rgba(0,0,0,0.7)]'
             : 'border-hairline bg-bg/65 backdrop-blur-md'
@@ -319,12 +319,12 @@ export function Header(): React.JSX.Element {
           </ul>
         </nav>
 
-        <div className="flex items-center gap-2 sm:gap-3">
+        <div className="flex items-center gap-1.5 sm:gap-3 shrink-0">
           <button
             type="button"
             onClick={handleBagOpen}
             aria-label={`BAG (${bagCount}) — Open shopping bag`}
-            className="header-action inline-flex items-center rounded-full px-2.5 py-1 text-xs tabular-nums tracking-[0.02em] text-muted hover:text-ink transition-colors cursor-pointer"
+            className="header-action inline-flex items-center whitespace-nowrap rounded-full px-2 sm:px-2.5 py-1 text-xs tabular-nums tracking-[0.02em] text-muted hover:text-ink transition-colors cursor-pointer"
           >
             BAG ({bagCount})
           </button>
@@ -332,7 +332,7 @@ export function Header(): React.JSX.Element {
           <button
             type="button"
             onClick={handleCustomizeClick}
-            className="header-action inline-flex items-center rounded-full bg-ink px-3.5 py-1.5 text-xs font-medium tracking-[0.02em] text-bg hover:bg-accent transition-colors cursor-pointer"
+            className="header-action inline-flex items-center whitespace-nowrap rounded-full bg-ink px-3 sm:px-3.5 py-1.5 text-xs font-medium tracking-[0.02em] text-bg hover:bg-accent transition-colors cursor-pointer"
           >
             Customize
           </button>

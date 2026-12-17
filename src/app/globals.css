@@ -83,11 +83,19 @@ body {
 .sj-canvas-layer {
   position: fixed;
   inset: 0;
-  inline-size: 100vw;
+  inline-size: 100%;
   block-size: 100vh;
   block-size: 100lvh;
   z-index: 0;
   touch-action: pan-y;
+}
+
+.no-scrollbar {
+  scrollbar-width: none;
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
 }
 
 /* Preloader overlay & native <progress> ring */

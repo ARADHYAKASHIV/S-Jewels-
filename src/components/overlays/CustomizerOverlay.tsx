@@ -105,30 +105,30 @@ export function CustomizerOverlay(): React.JSX.Element | null {
     <div
       role="region"
       aria-label="3D Customizer Studio"
-      className="fixed inset-0 z-50 pointer-events-none flex flex-col justify-between px-4 py-5 sm:px-8 sm:py-7"
+      className="fixed inset-0 z-50 pointer-events-none flex flex-col justify-between px-3 pt-[max(0.75rem,env(safe-area-inset-top))] pb-[max(0.75rem,env(safe-area-inset-bottom))] sm:px-8 sm:py-7"
     >
       {/* Top Studio Bar */}
-      <div className="sj-studio-panel sj-studio-panel--top pointer-events-auto flex flex-wrap items-center justify-between gap-4 border border-hairline bg-bg/85 backdrop-blur-md px-5 py-3.5 shadow-xl">
-        <div className="flex flex-wrap items-center gap-3">
-          <div>
-            <p className="text-[10px] uppercase tracking-[0.28em] text-accent font-medium">
+      <div className="sj-studio-panel sj-studio-panel--top pointer-events-auto flex items-center justify-between gap-2 sm:gap-4 border border-hairline bg-bg/85 backdrop-blur-md px-3 py-2 sm:px-5 sm:py-3.5 shadow-xl">
+        <div className="flex min-w-0 items-center gap-2 sm:gap-3">
+          <div className="min-w-0">
+            <p className="hidden sm:block text-[10px] uppercase tracking-[0.28em] text-accent font-medium">
               Chapter 03 · Bespoke Studio
             </p>
-            <h2 className="font-serif text-xl sm:text-2xl font-light tracking-[0.05em] text-ink">
+            <h2 className="truncate font-serif text-base sm:text-2xl font-light tracking-[0.04em] sm:tracking-[0.05em] text-ink">
               Customize Your Piece
             </h2>
           </div>
 
-          <span className="border border-hairline bg-surface/60 px-3 py-1 text-xs font-serif italic text-ink">
+          <span className="hidden sm:inline-block border border-hairline bg-surface/60 px-3 py-1 text-xs font-serif italic text-ink">
             {activePiece.name}
           </span>
         </div>
 
-        <div className="flex items-center gap-3">
+        <div className="flex shrink-0 items-center gap-1.5 sm:gap-3">
           <button
             type="button"
             onClick={handleAddToBag}
-            className="border border-accent bg-accent px-4 py-2 text-xs uppercase tracking-[0.2em] text-bg hover:bg-ink hover:border-ink transition-colors cursor-pointer"
+            className="border border-accent bg-accent px-2.5 py-1.5 sm:px-4 sm:py-2 text-[10px] sm:text-xs uppercase tracking-[0.12em] sm:tracking-[0.2em] text-bg hover:bg-ink hover:border-ink transition-colors cursor-pointer whitespace-nowrap"
           >
             {justAdded
               ? 'Added to Bag'
@@ -138,7 +138,7 @@ export function CustomizerOverlay(): React.JSX.Element | null {
           <button
             type="button"
             onClick={closeCustomizer}
-            className="inline-flex items-center gap-1.5 border border-hairline bg-surface/50 px-3.5 py-2 text-xs uppercase tracking-[0.2em] text-ink hover:border-accent transition-colors cursor-pointer"
+            className="inline-flex items-center gap-1 border border-hairline bg-surface/50 px-2.5 py-1.5 sm:px-3.5 sm:py-2 text-[10px] sm:text-xs uppercase tracking-[0.12em] sm:tracking-[0.2em] text-ink hover:border-accent transition-colors cursor-pointer"
           >
             <span>EXIT</span>
             <X className="size-3.5" aria-hidden="true" />
@@ -147,12 +147,12 @@ export function CustomizerOverlay(): React.JSX.Element | null {
       </div>
 
       {/* Bottom Floating Drawer + 3-Icon Toolbar */}
-      <div className="sj-studio-panel sj-studio-panel--bottom pointer-events-auto mx-auto flex w-full max-w-2xl flex-col items-center gap-3">
+      <div className="sj-studio-panel sj-studio-panel--bottom pointer-events-auto mx-auto flex w-full max-w-2xl flex-col items-center gap-2 sm:gap-3">
         {activeDrawer === 'stone' ? (
           <div
             role="group"
             aria-label="Select gemstone"
-            className="w-full border border-hairline bg-bg/88 backdrop-blur-md px-4 py-3.5 shadow-xl"
+            className="w-full max-h-[25svh] overflow-y-auto sm:max-h-none sm:overflow-visible border border-hairline bg-bg/88 backdrop-blur-md px-3 py-2.5 sm:px-4 sm:py-3.5 shadow-xl"
           >
             <div className="mb-2.5 flex items-center justify-between text-[10px] uppercase tracking-[0.22em] text-muted">
               <span>Gemstone Setting (7)</span>
@@ -196,7 +196,7 @@ export function CustomizerOverlay(): React.JSX.Element | null {
           <div
             role="group"
             aria-label="Select metal finish"
-            className="w-full border border-hairline bg-bg/88 backdrop-blur-md px-4 py-3.5 shadow-xl"
+            className="w-full max-h-[25svh] overflow-y-auto sm:max-h-none sm:overflow-visible border border-hairline bg-bg/88 backdrop-blur-md px-3 py-2.5 sm:px-4 sm:py-3.5 shadow-xl"
           >
             <div className="mb-2.5 flex items-center justify-between text-[10px] uppercase tracking-[0.22em] text-muted">
               <span>Precious Metal Plating (4)</span>
@@ -246,7 +246,7 @@ export function CustomizerOverlay(): React.JSX.Element | null {
           <div
             role="group"
             aria-label="Switch jewelry piece"
-            className="w-full border border-hairline bg-bg/88 backdrop-blur-md px-4 py-3.5 shadow-xl"
+            className="w-full max-h-[25svh] overflow-y-auto sm:max-h-none sm:overflow-visible border border-hairline bg-bg/88 backdrop-blur-md px-3 py-2.5 sm:px-4 sm:py-3.5 shadow-xl"
           >
             <div className="mb-2.5 flex items-center justify-between text-[10px] uppercase tracking-[0.22em] text-muted">
               <span>All Silhouettes ({CATALOG_PIECES.length})</span>

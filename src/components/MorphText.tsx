@@ -20,28 +20,42 @@ export function MorphText({
   staggerMs = 18,
   className = '',
 }: MorphTextProps): React.JSX.Element {
-  const glyphs = Array.from(text);
+  const words = text.split(' ');
+  let charOffset = 0;
 
   return (
     <span className={`inline-block ${className}`}>
       <span className="visually-hidden">{text}</span>
       <span aria-hidden="true">
-        {glyphs.map((char, index) => {
-          const delayMs = Math.min(index * staggerMs, 420);
+        {words.map((word, wordIndex) => {
+          const glyphs = Array.from(word);
+          const wordStart = charOffset;
+          charOffset += glyphs.length + 1;
+
           return (
-            <span
-              key={`${index}-${char}`}
-              className={`sj-morph-glyph inline-block ${
-                active ? 'is-active' : ''
-              }`}
-              style={
-                {
-                  '--glyph-delay': `${delayMs}ms`,
-                } as React.CSSProperties
-              }
-            >
-              {char === ' ' ? '\u00A0' : char}
-            </span>
+            <React.Fragment key={`${wordIndex}-${word}`}>
+              <span className="inline-block whitespace-nowrap">
+                {glyphs.map((char, glyphIndex) => {
+                  const delayMs = Math.min((wordStart + glyphIndex) * staggerMs, 420);
+                  return (
+                    <span
+                      key={`${wordStart + glyphIndex}-${char}`}
+                      className={`sj-morph-glyph inline-block ${
+                        active ? 'is-active' : ''
+                      }`}
+                      style={
+                        {
+                          '--glyph-delay': `${delayMs}ms`,
+                        } as React.CSSProperties
+                      }
+                    >
+                      {char}
+                    </span>
+                  );
+                })}
+              </span>
+              {wordIndex < words.length - 1 ? ' ' : null}
+            </React.Fragment>
           );
         })}
       </span>

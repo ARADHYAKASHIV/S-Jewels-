@@ -1,4 +1,4 @@
-import type { Metadata } from 'next';
+import type { Metadata, Viewport } from 'next';
 import { Newsreader, Red_Hat_Display } from 'next/font/google';
 import { ThemeProvider } from '@/components/ThemeProvider';
 import { BRAND_CONFIG } from '@/config/brand';
@@ -23,6 +23,12 @@ const redHatDisplay = Red_Hat_Display({
 const siteTitle = 'S JEWELL — Elegance That Speaks In Silver';
 const siteDescription =
   'Interactive 3D luxury 925 sterling silver jewelry flagship storefront.';
+
+export const viewport: Viewport = {
+  width: 'device-width',
+  initialScale: 1,
+  viewportFit: 'cover',
+};
 
 export const metadata: Metadata = {
   metadataBase: new URL(getSiteUrl()),

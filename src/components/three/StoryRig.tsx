@@ -30,7 +30,7 @@ export function StoryRig({ active = true }: StoryRigProps): React.JSX.Element {
   const lookAtTargetRef = useRef(new THREE.Vector3(0, 0, 0));
   const morphAlphaRef = useRef(0);
   const reduceMotionRef = useRef(false);
-  const { camera, gl } = useThree();
+  const { camera, gl, size } = useThree();
 
   // Interactive pointer hover + drag state (kept in refs for 60fps zero-rerender updates)
   const hoverOffsetRef = useRef({ x: 0, y: 0 });
@@ -245,6 +245,25 @@ export function StoryRig({ active = true }: StoryRigProps): React.JSX.Element {
     const hoverYaw = reduced ? 0 : hoverOffsetRef.current.x * 0.16;
     const hoverPitch = reduced ? 0 : hoverOffsetRef.current.y * 0.09;
 
+    const aspect = size.width / Math.max(1, size.height);
+    const isPortrait = aspect < 0.85;
+    const portraitScale = isPortrait
+      ? THREE.MathUtils.clamp(aspect / 0.85, 0.56, 1)
+      : 1;
+    const portraitZBoost = isPortrait ? (0.85 - aspect) * 2.1 : 0;
+    const targetPieceX = isPortrait
+      ? pose.piecePosition[0] * (aspect < 0.7 ? 0 : 0.45)
+      : pose.piecePosition[0];
+    const targetPieceY = isPortrait
+      ? pose.piecePosition[1] + 0.34
+      : pose.piecePosition[1];
+    const targetCameraX = isPortrait ? 0 : pose.cameraPosition[0];
+    const targetCameraY = isPortrait
+      ? pose.cameraPosition[1] + 0.08
+      : pose.cameraPosition[1];
+    const targetCameraZ = pose.cameraPosition[2] + portraitZBoost;
+    const targetScale = pose.pieceScale * portraitScale;
+
     if (groupRef.current) {
       const floatOffset = reduced
         ? 0
@@ -253,13 +272,13 @@ export function StoryRig({ active = true }: StoryRigProps): React.JSX.Element {
       groupRef.current.position.set(
         THREE.MathUtils.damp(
           groupRef.current.position.x,
-          pose.piecePosition[0],
+          targetPieceX,
           dampLambda,
           delta,
         ),
         THREE.MathUtils.damp(
           groupRef.current.position.y,
-          pose.piecePosition[1] + floatOffset,
+          targetPieceY + floatOffset,
           dampLambda,
           delta,
         ),
@@ -294,7 +313,7 @@ export function StoryRig({ active = true }: StoryRigProps): React.JSX.Element {
 
       const nextScale = THREE.MathUtils.damp(
         groupRef.current.scale.x,
-        pose.pieceScale,
+        targetScale,
         dampLambda,
         delta,
       );
@@ -304,19 +323,19 @@ export function StoryRig({ active = true }: StoryRigProps): React.JSX.Element {
     camera.position.set(
       THREE.MathUtils.damp(
         camera.position.x,
-        pose.cameraPosition[0],
+        targetCameraX,
         dampLambda,
         delta,
       ),
       THREE.MathUtils.damp(
         camera.position.y,
-        pose.cameraPosition[1],
+        targetCameraY,
         dampLambda,
         delta,
       ),
       THREE.MathUtils.damp(
         camera.position.z,
-        pose.cameraPosition[2],
+        targetCameraZ,
         dampLambda,
         delta,
       ),

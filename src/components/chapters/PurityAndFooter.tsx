@@ -53,7 +53,7 @@ export function PurityAndFooter(): React.JSX.Element {
     <section
       id="purity"
       aria-labelledby="purity-heading"
-      className="relative flex min-h-screen flex-col justify-between px-6 pb-12 pt-28 sm:px-12 lg:px-16"
+      className="relative flex min-h-[100svh] flex-col justify-between px-4 pb-[max(3rem,env(safe-area-inset-bottom))] pt-[max(5.5rem,calc(env(safe-area-inset-top)+4.5rem))] sm:px-12 sm:pb-12 sm:pt-28 lg:px-16"
     >
       {/* Chapter 4: Purity & Craft Pillars */}
       <div className="pointer-events-auto mx-auto w-full max-w-6xl">

@@ -44,7 +44,7 @@ export function CollectionRig({
 
   const groupRef = useRef<THREE.Group | null>(null);
   const controlsRef = useRef<OrbitControlsImpl | null>(null);
-  const { camera } = useThree();
+  const { camera, size } = useThree();
 
   const reduceMotionRef = useRef(false);
   const isTweeningPresetRef = useRef(true);
@@ -75,8 +75,15 @@ export function CollectionRig({
 
     const reduced = reduceMotionRef.current;
 
+    const aspect = size.width / Math.max(1, size.height);
+    const isPortrait = aspect < 0.85;
+    const portraitScale = isPortrait
+      ? THREE.MathUtils.clamp(aspect / 0.85, 0.58, 1)
+      : 1;
+    const portraitZBoost = isPortrait ? (0.85 - aspect) * 2.2 : 0;
+
     if (groupRef.current) {
-      const targetScale = 1;
+      const targetScale = portraitScale;
       const nextScale = reduced
         ? targetScale
         : THREE.MathUtils.damp(groupRef.current.scale.x, targetScale, 8, delta);
@@ -85,9 +92,10 @@ export function CollectionRig({
       const floatY = reduced
         ? 0
         : Math.sin(state.clock.elapsedTime * 0.85) * 0.025;
+      const baseY = isPortrait ? (studioMode ? 0.16 : 0.1) : -0.02;
       groupRef.current.position.y = THREE.MathUtils.damp(
         groupRef.current.position.y,
-        -0.02 + floatY,
+        baseY + floatY,
         8,
         delta,
       );
@@ -98,7 +106,7 @@ export function CollectionRig({
       camera.position.set(
         THREE.MathUtils.damp(camera.position.x, desiredPosRef.current.x, lambda, delta),
         THREE.MathUtils.damp(camera.position.y, desiredPosRef.current.y, lambda, delta),
-        THREE.MathUtils.damp(camera.position.z, desiredPosRef.current.z, lambda, delta),
+        THREE.MathUtils.damp(camera.position.z, desiredPosRef.current.z + portraitZBoost, lambda, delta),
       );
 
       if (controlsRef.current) {

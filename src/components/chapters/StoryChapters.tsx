@@ -335,7 +335,7 @@ export function StoryChapters(): React.JSX.Element {
       <div className="sticky top-0 z-10 h-[100svh] overflow-x-clip pointer-events-none flex items-center">
         {/* Beat 1: Sterling — Right editorial column beside left/center 3D Celestial Bloom */}
         <div
-          className={`sj-story-beat absolute inset-0 flex items-center justify-end pl-4 pr-20 pb-20 pt-24 sm:px-14 lg:px-24 transition-opacity duration-500 ${
+          className={`sj-story-beat absolute inset-0 flex items-end sm:items-center justify-end bg-gradient-to-t from-bg/92 via-bg/55 to-transparent sm:bg-none px-4 pb-[max(1.25rem,env(safe-area-inset-bottom))] pt-20 sm:px-14 sm:pb-20 sm:pt-24 lg:px-24 transition-opacity duration-500 ${
             isBeat1
               ? 'opacity-100 pointer-events-auto'
               : 'opacity-0 pointer-events-none'
@@ -343,45 +343,45 @@ export function StoryChapters(): React.JSX.Element {
         >
           <span
             aria-hidden="true"
-            className="pointer-events-none select-none font-serif font-light text-[clamp(5.5rem,16vw,14rem)] leading-none tracking-[0.03em] text-ink/[0.05] absolute left-6 top-1/2 -translate-y-1/2"
+            className="pointer-events-none select-none font-serif font-light text-[clamp(4rem,16vw,14rem)] leading-none tracking-[0.03em] text-ink/[0.05] absolute left-4 sm:left-6 top-[18%] sm:top-1/2 -translate-y-1/2"
           >
             <MorphText text={STORY_BEATS[0].watermark} active={isBeat1} staggerMs={28} />
           </span>
 
-          <div className="relative z-10 max-w-xl border-l border-accent/45 pl-5 sm:pl-10 py-2">
-            <div className="mb-5 flex flex-wrap items-center gap-3 text-xs tracking-[0.02em]">
+          <div className="relative z-10 w-full sm:w-auto sm:max-w-xl border-l border-accent/45 pl-4 sm:pl-10 py-1 sm:py-2">
+            <div className="mb-2 sm:mb-5 flex flex-wrap items-center gap-2 sm:gap-3 text-[11px] sm:text-xs tracking-[0.02em]">
               <span className="inline-flex items-center gap-2 text-accent font-medium">
                 <span className="size-1.5 rounded-full bg-accent" aria-hidden="true" />
                 {STORY_BEATS[0].eyebrow}
               </span>
-              <span className="text-hairline" aria-hidden="true">
+              <span className="hidden sm:inline text-hairline" aria-hidden="true">
                 /
               </span>
-              <span className="text-muted">Celestial Bloom · Drag 3D</span>
+              <span className="hidden sm:inline text-muted">Celestial Bloom · Drag 3D</span>
             </div>
 
             <h1
               id="story-heading"
               tabIndex={-1}
-              className="font-serif text-4xl sm:text-6xl lg:text-[4.25rem] font-light leading-[0.98] tracking-[0.02em] text-ink mb-5"
+              className="font-serif text-[clamp(1.85rem,7.8vw,4.25rem)] font-light leading-[1.02] sm:leading-[0.98] tracking-[0.02em] text-ink mb-3 sm:mb-5"
             >
               <MorphText text={STORY_BEATS[0].heading} active={isBeat1} staggerMs={14} />
             </h1>
 
-            <p className="font-serif text-lg sm:text-xl font-light text-ink/80 mb-4">
+            <p className="font-serif text-base sm:text-xl font-light text-ink/80 mb-2.5 sm:mb-4">
               &ldquo;{BRAND_CONFIG.tagline}&rdquo;
             </p>
 
-            <p className="text-sm sm:text-[15px] leading-relaxed text-muted max-w-md mb-8">
+            <p className="text-xs sm:text-[15px] leading-relaxed text-muted max-w-md mb-5 sm:mb-8">
               {STORY_BEATS[0].body}
             </p>
 
-            <div className="flex flex-wrap items-center gap-4">
+            <div className="flex flex-wrap items-center gap-3 sm:gap-4">
               <button
                 type="button"
                 tabIndex={isBeat1 ? 0 : -1}
                 onClick={() => scrollToTarget('#collection')}
-                className="inline-flex items-center gap-3 border border-accent bg-accent px-6 py-3 text-xs tracking-[0.02em] text-bg hover:bg-ink hover:border-ink transition-colors duration-300 cursor-pointer"
+                className="inline-flex min-h-10 items-center gap-3 border border-accent bg-accent px-5 py-2.5 sm:px-6 sm:py-3 text-xs tracking-[0.02em] text-bg hover:bg-ink hover:border-ink transition-colors duration-300 cursor-pointer"
               >
                 Explore Collection
               </button>
@@ -389,14 +389,14 @@ export function StoryChapters(): React.JSX.Element {
                 type="button"
                 tabIndex={isBeat1 ? 0 : -1}
                 onClick={() => openCustomizer('celestial-bloom')}
-                className="inline-flex items-center border border-hairline px-6 py-3 text-xs tracking-[0.02em] text-ink hover:border-accent hover:text-accent transition-colors duration-300 cursor-pointer"
+                className="inline-flex min-h-10 items-center border border-hairline px-5 py-2.5 sm:px-6 sm:py-3 text-xs tracking-[0.02em] text-ink hover:border-accent hover:text-accent transition-colors duration-300 cursor-pointer"
               >
                 Bespoke 3D
               </button>
             </div>
           </div>
 
-          <div className="pointer-events-none absolute bottom-8 left-1/2 -translate-x-1/2 flex flex-col items-center gap-2">
+          <div className="pointer-events-none hidden sm:flex absolute bottom-8 left-1/2 -translate-x-1/2 flex-col items-center gap-2">
             <span className="text-xs tracking-[0.02em] text-muted">
               Scroll to discover
             </span>
@@ -406,7 +406,7 @@ export function StoryChapters(): React.JSX.Element {
 
         {/* Beat 2: Hallmarked — Borderless left editorial column beside right-tilted 925 hallmark */}
         <div
-          className={`sj-story-beat absolute inset-0 flex items-center justify-start pl-4 pr-20 pb-20 pt-24 sm:px-14 lg:px-24 transition-opacity duration-500 ${
+          className={`sj-story-beat absolute inset-0 flex items-end sm:items-center justify-start bg-gradient-to-t from-bg/92 via-bg/55 to-transparent sm:bg-none px-4 pb-[max(1.75rem,env(safe-area-inset-bottom))] pt-20 sm:px-14 sm:pb-20 sm:pt-24 lg:px-24 transition-opacity duration-500 ${
             isBeat2
               ? 'opacity-100 pointer-events-auto'
               : 'opacity-0 pointer-events-none'
@@ -414,19 +414,19 @@ export function StoryChapters(): React.JSX.Element {
         >
           <span
             aria-hidden="true"
-            className="pointer-events-none select-none font-serif font-light text-[clamp(4.5rem,14vw,12rem)] leading-none tracking-[0.04em] text-ink/[0.06] absolute right-6 top-1/2 -translate-y-1/2"
+            className="pointer-events-none select-none font-serif font-light text-[clamp(3.5rem,14vw,12rem)] leading-none tracking-[0.04em] text-ink/[0.06] absolute right-4 sm:right-6 top-[18%] sm:top-1/2 -translate-y-1/2"
           >
             <MorphText text={STORY_BEATS[1].watermark} active={isBeat2} staggerMs={26} />
           </span>
 
-          <div className="relative z-10 max-w-lg border-l border-accent/45 pl-5 sm:pl-10 py-2">
-            <p className="text-xs tracking-[0.02em] text-accent mb-3 font-medium">
+          <div className="relative z-10 w-full sm:w-auto sm:max-w-lg border-l border-accent/45 pl-4 sm:pl-10 py-1 sm:py-2">
+            <p className="text-[11px] sm:text-xs tracking-[0.02em] text-accent mb-2.5 sm:mb-3 font-medium">
               {STORY_BEATS[1].eyebrow}
             </p>
-            <h2 className="font-serif text-3xl sm:text-5xl font-light tracking-[0.04em] text-ink mb-4">
+            <h2 className="font-serif text-[clamp(1.75rem,7vw,3rem)] font-light tracking-[0.04em] text-ink mb-3 sm:mb-4">
               <MorphText text={STORY_BEATS[1].heading} active={isBeat2} staggerMs={16} />
             </h2>
-            <p className="text-sm sm:text-[15px] leading-relaxed text-muted">
+            <p className="text-xs sm:text-[15px] leading-relaxed text-muted">
               {STORY_BEATS[1].body}
             </p>
           </div>
@@ -434,7 +434,7 @@ export function StoryChapters(): React.JSX.Element {
 
         {/* Beat 3: Bespoke — Borderless right editorial column beside macro stone close-up */}
         <div
-          className={`sj-story-beat absolute inset-0 flex items-center justify-end pl-4 pr-20 pb-24 pt-24 sm:px-14 sm:pb-28 lg:px-24 transition-opacity duration-500 ${
+          className={`sj-story-beat absolute inset-0 flex items-end sm:items-center justify-end bg-gradient-to-t from-bg/92 via-bg/55 to-transparent sm:bg-none px-4 pb-[max(1.75rem,env(safe-area-inset-bottom))] pt-20 sm:px-14 sm:pb-28 sm:pt-24 lg:px-24 transition-opacity duration-500 ${
             isBeat3
               ? 'opacity-100 pointer-events-auto'
               : 'opacity-0 pointer-events-none'
@@ -442,26 +442,26 @@ export function StoryChapters(): React.JSX.Element {
         >
           <span
             aria-hidden="true"
-            className="pointer-events-none select-none font-serif font-light text-[clamp(5rem,15vw,13rem)] leading-none tracking-[0.04em] text-ink/[0.06] absolute left-6 top-1/3"
+            className="pointer-events-none select-none font-serif font-light text-[clamp(3.75rem,15vw,13rem)] leading-none tracking-[0.04em] text-ink/[0.06] absolute left-4 sm:left-6 top-[18%] sm:top-1/3"
           >
             <MorphText text={STORY_BEATS[2].watermark} active={isBeat3} staggerMs={26} />
           </span>
 
-          <div className="relative z-10 max-w-lg border-l border-accent/45 pl-5 sm:pl-10 py-2">
-            <p className="text-xs tracking-[0.02em] text-accent mb-3 font-medium">
+          <div className="relative z-10 w-full sm:w-auto sm:max-w-lg border-l border-accent/45 pl-4 sm:pl-10 py-1 sm:py-2">
+            <p className="text-[11px] sm:text-xs tracking-[0.02em] text-accent mb-2.5 sm:mb-3 font-medium">
               {STORY_BEATS[2].eyebrow}
             </p>
-            <h2 className="font-serif text-3xl sm:text-5xl font-light tracking-[0.04em] text-ink mb-4">
+            <h2 className="font-serif text-[clamp(1.75rem,7vw,3rem)] font-light tracking-[0.04em] text-ink mb-3 sm:mb-4">
               <MorphText text={STORY_BEATS[2].heading} active={isBeat3} staggerMs={16} />
             </h2>
-            <p className="text-sm sm:text-[15px] leading-relaxed text-muted mb-7">
+            <p className="text-xs sm:text-[15px] leading-relaxed text-muted mb-5 sm:mb-7">
               {STORY_BEATS[2].body}
             </p>
             <button
               type="button"
               tabIndex={isBeat3 ? 0 : -1}
               onClick={() => openCustomizer('celestial-bloom')}
-              className="inline-flex items-center border border-accent bg-accent/15 px-6 py-3 text-xs tracking-[0.02em] text-ink hover:bg-accent hover:text-bg transition-colors cursor-pointer"
+              className="inline-flex min-h-10 items-center border border-accent bg-accent/15 px-5 py-2.5 sm:px-6 sm:py-3 text-xs tracking-[0.02em] text-ink hover:bg-accent hover:text-bg transition-colors cursor-pointer"
             >
               Customize Now
             </button>
@@ -498,7 +498,7 @@ export function StoryChapters(): React.JSX.Element {
       {showDots ? (
         <nav
           aria-label="Story sections"
-          className="sj-story-index pointer-events-auto fixed right-3 top-1/2 z-30 flex -translate-y-1/2 flex-col items-end gap-3 sm:right-8"
+          className="sj-story-index pointer-events-auto fixed right-3 top-[22%] sm:top-1/2 z-30 flex -translate-y-1/2 flex-col items-end gap-2.5 sm:gap-3 sm:right-8"
         >
           {STORY_BEATS.map(({ beat, label }) => {
             const isActive = activeBeat === beat;

@@ -218,12 +218,12 @@ export function CollectionStage(): React.JSX.Element {
     <section
       id="collection"
       aria-labelledby="collection-heading"
-      className="relative flex min-h-screen flex-col justify-between px-4 pb-8 pt-24 sm:px-10 lg:px-14"
+      className="relative flex min-h-[100svh] flex-col justify-between px-3.5 pb-[max(1.25rem,env(safe-area-inset-bottom))] pt-[max(5.25rem,calc(env(safe-area-inset-top)+4.25rem))] sm:px-10 sm:pb-8 sm:pt-24 lg:px-14"
     >
       {/* Top Bar: Heading + Category Filter Pills */}
-      <div className="pointer-events-auto flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+      <div className="pointer-events-auto flex flex-col gap-3 sm:gap-4 sm:flex-row sm:items-end sm:justify-between">
         <div>
-          <p className="text-[11px] uppercase tracking-[0.28em] text-accent mb-1.5 font-medium">
+          <p className="text-[11px] uppercase tracking-[0.28em] text-accent mb-1 font-medium">
             Chapter 02 · Collection
           </p>
           <h2
@@ -237,13 +237,13 @@ export function CollectionStage(): React.JSX.Element {
         <div
           role="group"
           aria-label="Filter collection by category"
-          className="flex flex-wrap items-center gap-2"
+          className="flex flex-nowrap overflow-x-auto no-scrollbar sm:flex-wrap sm:overflow-visible items-center gap-2 pb-1 sm:pb-0"
         >
           <button
             type="button"
             aria-pressed={categoryFilter === 'all'}
             onClick={() => handleSelectCategory('all')}
-            className={`border px-3.5 py-1.5 text-[11px] uppercase tracking-[0.18em] transition-colors cursor-pointer ${
+            className={`shrink-0 whitespace-nowrap border px-3 py-1.5 text-[11px] uppercase tracking-[0.16em] transition-colors cursor-pointer ${
               categoryFilter === 'all'
                 ? 'border-accent bg-accent text-bg'
                 : 'border-hairline bg-bg/75 text-muted hover:border-ink hover:text-ink'
@@ -260,7 +260,7 @@ export function CollectionStage(): React.JSX.Element {
                 type="button"
                 aria-pressed={isActive}
                 onClick={() => handleSelectCategory(category.id)}
-                className={`border px-3.5 py-1.5 text-[11px] uppercase tracking-[0.18em] transition-colors cursor-pointer ${
+                className={`shrink-0 whitespace-nowrap border px-3 py-1.5 text-[11px] uppercase tracking-[0.16em] transition-colors cursor-pointer ${
                   isActive
                     ? 'border-accent bg-accent text-bg'
                     : 'border-hairline bg-bg/75 text-muted hover:border-ink hover:text-ink'
@@ -361,8 +361,8 @@ export function CollectionStage(): React.JSX.Element {
       </div>
 
       {/* Persistent Action Dock */}
-      <div className="pointer-events-auto border border-hairline bg-bg/85 backdrop-blur-md shadow-[0_24px_60px_-24px_rgba(0,0,0,0.32)] px-5 py-5 sm:px-7 sm:py-6">
-        <div className="flex flex-col gap-5 lg:flex-row lg:items-center lg:justify-between">
+      <div className="pointer-events-auto border border-hairline bg-bg/85 backdrop-blur-md shadow-[0_24px_60px_-24px_rgba(0,0,0,0.32)] px-4 py-4 sm:px-7 sm:py-6">
+        <div className="flex flex-col gap-3.5 sm:gap-5 lg:flex-row lg:items-center lg:justify-between">
           {/* Left: Piece Identity + Details & Customize triggers */}
           <div className="flex flex-col gap-2">
             <div className="flex flex-wrap items-center gap-2.5">
