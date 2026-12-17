@@ -23,10 +23,6 @@
   --color-hairline: var(--hairline);
 }
 
-:root {
-  scrollbar-color: var(--muted) var(--bg);
-}
-
 html,
 body {
   background-color: var(--bg);
@@ -35,7 +31,15 @@ body {
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
   overscroll-behavior-y: contain;
+  scrollbar-width: none;
   transition: background-color 240ms ease, color 240ms ease;
+}
+
+@supports not (scrollbar-width: none) {
+  html::-webkit-scrollbar,
+  body::-webkit-scrollbar {
+    display: none;
+  }
 }
 
 ::selection {
