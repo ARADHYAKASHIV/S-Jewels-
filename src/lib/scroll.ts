@@ -32,6 +32,7 @@ export function scrollToTarget(target: string | number): void {
   const reduced = prefersReducedMotion();
 
   if (activeLenis) {
+    activeLenis.start();
     activeLenis.scrollTo(target, {
       immediate: reduced,
       duration: reduced ? 0 : 1.15,

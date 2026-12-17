@@ -328,11 +328,32 @@ progress.sj-progress-ring::-moz-progress-bar {
   }
 }
 
+/* Staggered letter morph for Chapter 1 editorial headings & display watermarks */
+.sj-morph-glyph {
+  opacity: 0;
+  filter: blur(6px);
+  transform: translateY(10px);
+  transition:
+    opacity 460ms cubic-bezier(0.22, 1, 0.36, 1),
+    transform 520ms cubic-bezier(0.22, 1, 0.36, 1),
+    filter 460ms cubic-bezier(0.22, 1, 0.36, 1);
+  transition-delay: var(--glyph-delay, 0ms);
+  will-change: opacity, transform, filter;
+}
+
+.sj-morph-glyph.is-active {
+  opacity: 1;
+  filter: blur(0);
+  transform: translateY(0);
+}
+
 /* Chapter 1 scrollytelling reduced-motion safety */
 @media (prefers-reduced-motion: reduce) {
-  .sj-story-beat {
-    animation: none !important;
-    opacity: 1 !important;
+  .sj-morph-glyph {
+    filter: none !important;
+    transform: none !important;
+    transition: opacity 150ms linear !important;
+    transition-delay: 0ms !important;
   }
 
   .sj-story-index__number,

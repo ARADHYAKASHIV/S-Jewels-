@@ -8,6 +8,7 @@ import {
   storyProgressRef,
 } from '../src/lib/storyTimeline';
 import { StoryChapters } from '../src/components/chapters/StoryChapters';
+import { registerLenis } from '../src/lib/scroll';
 import { resetUiStoreForTests, useUiStore } from '../src/store/ui';
 
 describe('Chapter 1 Story Timeline & Beat Calculation', () => {
@@ -199,5 +200,99 @@ describe('<StoryChapters /> DOM & 3-Dot Pagination', () => {
     expect(useUiStore.getState().selectionsByPiece['celeste-halo'].finishId).toBe(
       '925_silver',
     );
+  });
+
+  it('steps strictly one beat per scroll, pauses for 450ms after settling, and releases Beat 3 into #collection', () => {
+    vi.useFakeTimers();
+    try {
+      let lastScrollToOpts: { onComplete?: () => void } | undefined;
+      const mockLenis = {
+        on: vi.fn(),
+        off: vi.fn(),
+        stop: vi.fn(),
+        start: vi.fn(),
+        scrollTo: vi.fn((_target: unknown, opts?: { onComplete?: () => void }) => {
+          lastScrollToOpts = opts;
+        }),
+      };
+      registerLenis(mockLenis as unknown as Parameters<typeof registerLenis>[0]);
+
+      act(() => {
+        useUiStore.getState().setPreloaderPhase('done');
+      });
+
+      const collectionEl = document.createElement('section');
+      collectionEl.id = 'collection';
+      document.body.appendChild(collectionEl);
+
+      const { container } = render(React.createElement(StoryChapters));
+      const storySection = container.querySelector('#story') as HTMLElement;
+      storySection.getBoundingClientRect = () =>
+        ({
+          top: 0,
+          bottom: window.innerHeight * 2,
+          left: 0,
+          right: 1024,
+          width: 1024,
+          height: window.innerHeight * 2,
+          x: 0,
+          y: 0,
+          toJSON: () => ({}),
+        }) as DOMRect;
+
+      // 1 -> 2 on first wheel down
+      act(() => {
+        window.dispatchEvent(new WheelEvent('wheel', { deltaY: 80, cancelable: true }));
+      });
+      expect(getBeatFromProgress(storyProgressRef.current.progress)).toBe(2);
+      expect(mockLenis.scrollTo).toHaveBeenCalledTimes(1);
+
+      // Extra wheel during glide is ignored (prevents overscrolling)
+      act(() => {
+        window.dispatchEvent(new WheelEvent('wheel', { deltaY: 120, cancelable: true }));
+      });
+      expect(getBeatFromProgress(storyProgressRef.current.progress)).toBe(2);
+      expect(mockLenis.scrollTo).toHaveBeenCalledTimes(1);
+
+      // Glide completes -> enters 450ms pause and stops Lenis
+      act(() => {
+        lastScrollToOpts?.onComplete?.();
+      });
+      expect(mockLenis.stop).toHaveBeenCalledTimes(1);
+
+      // Wheel during 450ms pause is still blocked
+      act(() => {
+        vi.advanceTimersByTime(250);
+        window.dispatchEvent(new WheelEvent('wheel', { deltaY: 90, cancelable: true }));
+      });
+      expect(getBeatFromProgress(storyProgressRef.current.progress)).toBe(2);
+      expect(mockLenis.scrollTo).toHaveBeenCalledTimes(1);
+
+      // After 450ms pause, Lenis restarts and 2 -> 3 is allowed
+      act(() => {
+        vi.advanceTimersByTime(250);
+      });
+      expect(mockLenis.start).toHaveBeenCalled();
+
+      act(() => {
+        window.dispatchEvent(new WheelEvent('wheel', { deltaY: 80, cancelable: true }));
+      });
+      expect(getBeatFromProgress(storyProgressRef.current.progress)).toBe(3);
+      expect(mockLenis.scrollTo).toHaveBeenCalledTimes(2);
+
+      // Complete Beat 3 glide + 450ms pause, then next wheel down releases to #collection
+      act(() => {
+        lastScrollToOpts?.onComplete?.();
+        vi.advanceTimersByTime(500);
+        window.dispatchEvent(new WheelEvent('wheel', { deltaY: 80, cancelable: true }));
+      });
+      expect(mockLenis.scrollTo).toHaveBeenCalledTimes(3);
+      expect(mockLenis.scrollTo.mock.calls[2][0]).toBe(collectionEl);
+
+      collectionEl.remove();
+      registerLenis(null);
+    } finally {
+      vi.useRealTimers();
+    }
   });
 });
