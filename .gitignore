@@ -163,6 +163,7 @@ worktrees/
 .superpowers/
 AGENTS.md
 handoff.md
+progress.md
 archive/
 
 # Testing & Playwright artifacts
